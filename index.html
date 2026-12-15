@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0b14">
+  <meta name="description" content="ROHBLOX — Roblox community trading, cross-trading discussions, values and member tools.">
+  <title>ROHBLOX — Community Hub</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#home" data-page="home">
+        <span class="brand-mark">R</span>
+        <span><strong>ROHBLOX</strong><small>COMMUNITY HUB</small></span>
+      </a>
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="home"><span>⌂</span> Overview</button>
+        <button class="nav-item" data-page="values"><span>◇</span> Value list</button>
+        <button class="nav-item" data-page="marketplace"><span>▤</span> Marketplace</button>
+        <button class="nav-item" data-page="cross-trading"><span>⇄</span> Cross-Trading</button>
+        <button class="nav-item" data-page="community"><span>☷</span> Community</button>
+        <button class="nav-item" data-page="trades"><span>⇆</span> Trade center</button>
+        <button class="nav-item" data-page="middleman"><span>◈</span> Middleman queue</button>
+        <button class="nav-item" data-page="giveaways"><span>✦</span> Giveaways</button>
+      </nav>
+      <div class="side-caption side-caption-spaced">YOUR ACCOUNT</div>
+      <nav class="side-nav">
+        <button class="nav-item" data-page="notifications"><span>♢</span> Notifications <i id="navUnread" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-page="profile"><span>◎</span> My profile</button>
+        <button class="nav-item" data-page="reports"><span>⚑</span> Report a concern</button>
+        <button class="nav-item admin-nav" data-page="admin" id="adminNav" hidden><span>♜</span> Administration</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="safety-note">
+        <strong>Trade safely</strong>
+        <p>Never share your Roblox password, browser cookies, recovery codes or private tokens. ROHBLOX does not hold items or payments.</p>
+      </div>
+      <div class="sidebar-footer"><span class="online-dot"></span> ROHBLOX community hub</div>
+    </aside>
+
+    <div class="mobile-scrim" id="mobileScrim"></div>
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu">☰</button>
+          <div><div class="eyebrow">COMMUNITY TRADING</div><h1 id="pageTitle">Overview</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" data-page="notifications" aria-label="Notifications">♢<i id="topUnread" class="unread-dot" hidden></i></button>
+          <button class="btn btn-primary btn-small" id="authButton">Sign in</button>
+          <div class="account-popover" id="accountPopover" hidden>
+            <div class="account-summary"><span class="avatar avatar-small" id="accountAvatar">R</span><div><b id="accountName">Member</b><small id="accountEmail"></small></div></div>
+            <button data-page="profile">My profile</button>
+            <button id="signOutButton" class="danger-text">Log out</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="notice-strip" id="globalNotice">
+        <span>ⓘ</span><p>Community listings and value estimates are user-provided references, not guarantees. Check each game's rules before arranging an exchange.</p>
+        <button id="dismissNotice" aria-label="Dismiss notice">×</button>
+      </div>
+      <div class="page-wrap" id="mainContent">
+        <section class="loading-screen"><span class="spinner"></span><p>Loading ROHBLOX…</p></section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="closeAuth" aria-label="Close">×</button>
+      <div class="brand modal-brand"><span class="brand-mark">R</span><span><strong>ROHBLOX</strong><small>MEMBER ACCESS</small></span></div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p id="authSubtitle" class="muted">Sign in to manage your member account.</p>
+      <div class="auth-tabs" id="authModeTabs">
+        <button data-auth-mode="signin" class="active">Sign in</button>
+        <button data-auth-mode="signup">Create account</button>
+      </div>
+      <form id="authForm" class="stack-form">
+        <div id="authFields"></div>
+        <button class="btn btn-primary full-width" id="authSubmit" type="submit">Sign in</button>
+        <p class="form-message" id="authMessage" role="status"></p>
+      </form>
+      <div class="auth-bottom"><button id="forgotPassword" class="text-link">Forgot password?</button><small>Use an email address you can access.</small></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CONFIG = {
+    url: 'https://ogpnceeooxijpcqepwll.supabase.co',
+    key: 'sb_publishable_dFyv6KaHqQ6bUUwX0IMP_g_xn7M9pnf'
+  };
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const main = $('#mainContent');
+  const state = {
+    user: null, session: null, profile: null, isAdmin: false,
+    page: location.hash.slice(1) || 'home',
+    authMode: 'signin', communityChannel: 'general',
+    adminSection: 'profiles', selectedRecipient: null, openTradeId: null,
+    unread: 0, busy: false
+  };
+  const pageInfo = {
+    home: ['Overview', 'Your ROHBLOX activity at a glance'],
+    values: ['Value list', 'Community item references across supported games'],
+    marketplace: ['Marketplace', 'Browse member listings and create your own'],
+    'cross-trading': ['Cross-Trading', 'Post cross-game item offers and find trading partners'],
+    community: ['Community', 'Talk with members in the public channels'],
+    trades: ['Trade center', 'Send offers, chat and track trade confirmations'],
+    middleman: ['Middleman queue', 'Request trusted assistance and track its status'],
+    giveaways: ['Giveaways', 'Browse open community giveaways'],
+    notifications: ['Notifications', 'Updates about your ROHBLOX activity'],
+    profile: ['My profile', 'Edit your public member profile'],
+    reports: ['Report a concern', 'Send a private report to the community team'],
+    admin: ['Administration', 'Privileged tools protected by Supabase RLS']
+  };
+
+  if (!window.supabase?.createClient) {
+    main.innerHTML = '<div class="error-panel"><h2>Supabase library did not load</h2><p>Check your connection and reload this page.</p></div>';
+    return;
+  }
+  const db = window.supabase.createClient(CONFIG.url, CONFIG.key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+  const clean = value => String(value ?? '').trim();
+  const dateText = value => {
+    if (!value) return '—';
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
+  };
+  const initials = value => clean(value).split(/\s+/).filter(Boolean).slice(0,2).map(x => x[0]).join('').toUpperCase() || 'R';
+  const safeImage = value => {
+    try { const u = new URL(value); return ['https:','http:'].includes(u.protocol) ? u.href : ''; }
+    catch { return ''; }
+  };
+  const avatar = (person, cls='') => {
+    const name = person?.display_name || person?.roblox_username || 'Member';
+    const url = safeImage(person?.avatar_url);
+    return url ? `<img class="avatar ${cls}" src="${esc(url)}" alt="${esc(name)}" loading="lazy">`
+      : `<span class="avatar ${cls}">${esc(initials(name))}</span>`;
+  };
+  const statusPill = status => `<span class="status-pill status-${esc(status || 'open')}">${esc(String(status || 'open').replaceAll('_',' '))}</span>`;
+  const empty = (title, body) => `<div class="empty-state"><span class="empty-icon">◇</span><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
+  const errorBox = message => `<div class="error-panel"><strong>Could not load this section</strong><p>${esc(message || 'Please try again.')}</p><button class="btn btn-secondary" data-action="retry">Retry</button></div>`;
+  const requireUser = feature => {
+    if (state.user) return true;
+    toast(`Sign in to ${feature}.`, 'info');
+    openAuth('signin');
+    return false;
+  };
+  const withTimeout = (promise, ms=12000) => Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Request timed out. Check your connection and try again.')), ms))
+  ]);
+  const toast = (message, kind='info') => {
+    const el = document.createElement('div');
+    el.className = `toast toast-${kind}`;
+    el.textContent = message;
+    $('#toastRegion').append(el);
+    setTimeout(() => el.remove(), 3600);
+  };
+  const showError = error => {
+    console.error('ROHBLOX:', error);
+    toast(error?.message || 'Something went wrong. Please retry.', 'error');
+  };
+  async function rows(query) {
+    const { data, error } = await withTimeout(query);
+    if (error) throw error;
+    return data || [];
+  }
+  async function count(table, filter) {
+    let q = db.from(table).select('id', { count:'exact', head:true });
+    if (filter) q = filter(q);
+    const { count: n, error } = await withTimeout(q);
+    if (error) return '—';
+    return (n || 0).toLocaleString();
+  }
+  async function fetchPeople(ids) {
+    const list = [...new Set((ids || []).filter(Boolean))];
+    if (!list.length) return new Map();
+    const data = await rows(db.from('profiles').select('id,display_name,roblox_username,avatar_url,account_status').in('id', list));
+    return new Map(data.map(p => [p.id,p]));
+  }
+  async function loadProfile() {
+    if (!state.user) { state.profile = null; return; }
+    let { data, error } = await db.from('profiles').select('*').eq('id',state.user.id).maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      const name = state.user.user_metadata?.display_name || state.user.email?.split('@')[0] || 'New Member';
+      const inserted = await db.from('profiles').insert({id:state.user.id,display_name:String(name).slice(0,32)}).select('*').single();
+      if (inserted.error) throw inserted.error;
+      data = inserted.data;
+    }
+    state.profile = data;
+  }
+  async function syncAdmin() {
+    state.isAdmin = false;
+    if (state.user) {
+      const { data, error } = await db.from('rohblox_admins').select('user_id').eq('user_id',state.user.id).maybeSingle();
+      if (!error && data?.user_id === state.user.id) state.isAdmin = true;
+      else if (error) console.warn('Admin role check:', error.message);
+    }
+    $('#adminNav').hidden = !state.isAdmin;
+  }
+  async function syncUnread() {
+    if (!state.user) { state.unread = 0; paintHeader(); return; }
+    const { count: n, error } = await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',state.user.id).is('read_at',null);
+    state.unread = error ? 0 : (n || 0);
+    paintHeader();
+  }
+  function paintHeader() {
+    const button = $('#authButton');
+    const pop = $('#accountPopover');
+    if (state.user) {
+      button.textContent = state.profile?.display_name || state.user.email?.split('@')[0] || 'Account';
+      button.classList.add('is-account');
+      const accountProfile = state.profile || {display_name:state.user.email};
+      const accountImage = safeImage(accountProfile.avatar_url);
+      $('#accountAvatar').outerHTML = accountImage
+        ? `<img id="accountAvatar" class="avatar avatar-small" src="${esc(accountImage)}" alt="${esc(accountProfile.display_name || 'Member')}">`
+        : `<span id="accountAvatar" class="avatar avatar-small">${esc(initials(accountProfile.display_name || state.user.email))}</span>`;
+      $('#accountName').textContent = state.profile?.display_name || 'Member';
+      $('#accountEmail').textContent = state.user.email || '';
+    } else {
+      button.textContent = 'Sign in';
+      button.classList.remove('is-account');
+      pop.hidden = true;
+    }
+    $('#navUnread').textContent = state.unread > 99 ? '99+' : String(state.unread);
+    $('#navUnread').hidden = state.unread < 1;
+    $('#topUnread').hidden = state.unread < 1;
+  }
+  function navigate(page) {
+    if (!pageInfo[page]) page = 'home';
+    if (page === 'admin' && !state.isAdmin) page = 'home';
+    if (['trades','middleman','notifications','profile','reports'].includes(page) && !state.user) {
+      openAuth('signin');
+      toast('Sign in to access that section.','info');
+      return;
+    }
+    state.page = page;
+    state.openTradeId = null;
+    history.replaceState(null,'',`#${page}`);
+    $('#pageTitle').textContent = pageInfo[page][0];
+    $$('.nav-item').forEach(b => b.classList.toggle('active',b.dataset.page === page));
+    $('#sidebar').classList.remove('is-open');
+    $('#mobileScrim').classList.remove('is-visible');
+    $('#accountPopover').hidden = true;
+    renderPage();
+  }
+  async function renderPage() {
+    main.innerHTML = '<div class="loading-screen"><span class="spinner"></span><p>Loading…</p></div>';
+    try {
+      switch (state.page) {
+        case 'home': return await renderHome();
+        case 'values': return await renderValues();
+        case 'marketplace': return await renderMarketplace();
+        case 'cross-trading': return await renderCrossTrading();
+        case 'community': return await renderCommunity();
+        case 'trades': return await renderTrades();
+        case 'middleman': return await renderMiddleman();
+        case 'giveaways': return await renderGiveaways();
+        case 'notifications': return await renderNotifications();
+        case 'profile': return await renderProfile();
+        case 'reports': return renderReports();
+        case 'admin': return await renderAdmin();
+        default: return await renderHome();
+      }
+    } catch (error) {
+      if (state.page === 'admin' && !state.isAdmin) return navigate('home');
+      main.innerHTML = errorBox(error.message);
+    }
+  }
+  async function renderHome() {
+    const [v,l,c,t,x] = await Promise.all([
+      count('item_values',q=>q.eq('is_active',true)),
+      count('listings',q=>q.eq('status','active')),
+      count('community_messages'),
+      state.user ? count('trades',q=>q.or(`initiator_id.eq.${state.user.id},recipient_id.eq.${state.user.id}`)) : Promise.resolve('—'),
+      count('cross_trade_posts',q=>q.eq('status','open'))
+    ]);
+    const name = state.profile?.display_name || 'trader';
+    main.innerHTML = `
+      <section class="hero-row"><div><div class="eyebrow">YOUR TRADING WORKSPACE</div><h2>Welcome${state.user ? ` back, ${esc(name)}` : ' to ROHBLOX'}.</h2><p>Explore item references, community listings, cross-game offers and trade records in one place.</p><div class="button-row"><button class="btn btn-primary" data-page="cross-trading">Explore Cross-Trading ↗</button><button class="btn btn-ghost" data-page="marketplace">Open marketplace</button></div></div><div class="hero-art"><span>R</span><i>⇄</i><small>COMMUNITY EXCHANGE</small></div></section>
+      <section class="stats-grid">
+        ${stat('◇','Active value records',v,'Community catalogue')}
+        ${stat('▤','Active listings',l,'Member-posted offers')}
+        ${stat('⇄','Cross-trade posts',x,'Open exchange requests')}
+        ${stat('☷','Community messages',c,'Public conversation')}
+      </section>
+      <section class="section-grid">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">DISCOVER</div><h3>Cross-Trading board</h3></div><span class="soft-tag">New section</span></div><p>Find community posts that show what another member is offering and looking for across supported games.</p><button class="btn btn-secondary" data-page="cross-trading">Browse cross-trade posts</button></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">KEEP TRACK</div><h3>Trade center</h3></div><span class="soft-tag">Member tools</span></div><p>Keep an in-site record of offers, responses, messages and mutual completion confirmations.</p><button class="btn btn-secondary" data-page="trades">Open trade center</button></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">COMMUNITY</div><h3>Channels are back</h3></div><span class="soft-tag">5 channels</span></div><p>Join general chat, trading, help, cross-trading and cross-trade vouches.</p><button class="btn btn-secondary" data-page="community">Open channels</button></article>
+      </section>
+      <div class="safety-banner"><b>Trade safety reminder</b><span>Do not share passwords, cookies, recovery codes, payment information or real-money offers. Check each game's rules before exchanging items.</span></div>`;
+  }
+  function stat(icon,label,value,foot) {
+    return `<article class="stat-card"><span class="stat-icon">${icon}</span><div><small>${label}</small><strong>${value}</strong><em>${foot}</em></div></article>`;
+  }
+  async function renderValues() {
+    const data = await rows(db.from('item_values').select('*').eq('is_active',true).order('game').order('item_name').limit(500));
+    const games = [...new Set(data.map(x=>x.game).filter(Boolean))];
+    main.innerHTML = `<section class="section-intro"><div><div class="eyebrow">ITEM DATABASE</div><h2>Value list</h2><p>Use these as community references only. Values can be outdated or inaccurate.</p></div><span class="soft-tag">${data.length} loaded</span></section>
+      <section class="panel">
+        <div class="filter-row"><input id="valueSearch" placeholder="Search item names…" aria-label="Search items"><select id="valueGame"><option value="">All games</option>${games.map(g=>`<option>${esc(g)}</option>`).join('')}</select><select id="valueSort"><option value="name">Name A–Z</option><option value="high">Highest value</option><option value="low">Lowest value</option><option value="updated">Recently updated</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Item</th><th>Game</th><th>Rarity</th><th>Value</th><th>Demand</th><th>Source</th></tr></thead><tbody id="valueRows"></tbody></table></div>
+        <p class="muted small" id="valueCount"></p>
+      </section>`;
+    function paint() {
+      const term = clean($('#valueSearch').value).toLowerCase(), game = $('#valueGame').value, sort = $('#valueSort').value;
+      let filtered = data.filter(x=>(!game||x.game===game) && (`${x.item_name} ${x.game} ${x.rarity||''}`).toLowerCase().includes(term));
+      if(sort==='high') filtered.sort((a,b)=>Number(b.value)-Number(a.value));
+      if(sort==='low') filtered.sort((a,b)=>Number(a.value)-Number(b.value));
+      if(sort==='updated') filtered.sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
+      if(sort==='name') filtered.sort((a,b)=>String(a.item_name).localeCompare(String(b.item_name)));
+      $('#valueRows').innerHTML = filtered.map(x=>`<tr><td><b>${esc(x.item_name)}</b></td><td>${esc(x.game)}</td><td>${esc(x.rarity||'—')}</td><td class="numeric">${esc(x.value)}</td><td>${esc(x.demand||'—')}</td><td>${x.source_url?`<a href="${esc(safeImage(x.source_url)||'#')}" target="_blank" rel="noopener">${esc(x.source_name||'Source')}</a>`:esc(x.source_name||'—')}</td></tr>`).join('') || `<tr><td colspan="6">${esc('No value records match your filters.')}</td></tr>`;
+      $('#valueCount').textContent = `${filtered.length} result(s)`;
+    }
+    ['valueSearch','valueGame','valueSort'].forEach(id=>$('#'+id).addEventListener(id==='valueSearch'?'input':'change',paint));
+    paint();
+  }
+  async function renderMarketplace() {
+    const data = await rows(db.from('listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(80));
+    const people = await fetchPeople(data.map(x=>x.seller_id));
+    main.innerHTML = `<section class="section-intro"><div><div class="eyebrow">COMMUNITY EXCHANGE</div><h2>Marketplace</h2><p>Browse member-posted offers and wanted items. The site does not transfer or hold items.</p></div><button class="btn btn-primary" id="toggleListing">＋ Post a listing</button></section>
+      <section class="panel composer" id="listingComposer" hidden><h3>Create a listing</h3><form class="form-grid" data-form="listing"><label>Game<input name="game" maxlength="60" required placeholder="e.g. Murder Mystery 2"></label><label>Listing title<input name="title" maxlength="100" minlength="3" required placeholder="What are you offering?"></label><label class="wide">Description<textarea name="description" maxlength="1500" rows="3" placeholder="Add item details and what you want."></textarea></label><label>Reference value<input name="asking_value" type="number" min="0" step="0.01"></label><div class="wide"><button class="btn btn-primary">Publish listing</button><small class="form-hint">No cash prices, payment links, passwords or cookies.</small></div></form></section>
+      <section class="cards-grid">${data.map(x=>{const p=people.get(x.seller_id)||{};return `<article class="listing-card"><div class="card-top">${avatar(p,'avatar-small')}<div><b>${esc(p.display_name||'Member')}</b><small>${esc(dateText(x.created_at))}</small></div>${statusPill(x.status)}</div><div class="eyebrow">${esc(x.game)}</div><h3>${esc(x.title)}</h3><p>${esc(x.description||'No description provided.')}</p><div class="card-bottom"><span class="muted">${x.asking_value!=null?`Reference value: ${esc(x.asking_value)}`:'Value not listed'}</span>${x.seller_id!==state.user?.id?`<button class="btn btn-small btn-secondary" data-contact="${esc(x.seller_id)}">Contact seller</button>`:`<button class="btn btn-small btn-ghost" data-close-listing="${esc(x.id)}">Close listing</button>`}</div></article>`}).join('')||empty('No active listings','Create the first community listing.')}</section>`;
+    $('#toggleListing').onclick=()=>{if(!requireUser('post a listing'))return;$('#listingComposer').hidden=!$('#listingComposer').hidden;};
+  }
+  async function renderCrossTrading() {
+    const data = await rows(db.from('cross_trade_posts').select('*').eq('status','open').order('created_at',{ascending:false}).limit(100));
+    const people = await fetchPeople(data.map(x=>x.owner_id));
+    main.innerHTML = `<section class="section-intro"><div><div class="eyebrow">CROSS-GAME EXCHANGE BOARD</div><h2>Cross-Trading</h2><p>Post what you offer in one supported game and what you are looking for in another.</p></div><button class="btn btn-primary" id="toggleCross">＋ Create cross-trade post</button></section>
+      <div class="safety-banner warning"><b>Important</b><span>Cross-game exchanges can be risky and may be restricted by a game's/platform's rules. Check those rules first. Never share login details, cookies, recovery codes, payment information or real-money offers.</span></div>
+      <section class="panel composer" id="crossComposer" hidden><h3>New cross-trade post</h3><form class="form-grid" data-form="cross"><label>Offering from game<input name="offering_game" required maxlength="60" placeholder="Game you have items in"></label><label>Looking for in game<input name="wanted_game" required maxlength="60" placeholder="Game you want items in"></label><label>Items you are offering<textarea name="offering_items" rows="3" maxlength="1200" required></textarea></label><label>Items you want<textarea name="wanted_items" rows="3" maxlength="1200" required></textarea></label><label class="wide">Extra details<textarea name="notes" rows="2" maxlength="1000"></textarea></label><div class="wide"><button class="btn btn-primary">Publish cross-trade post</button></div></form></section>
+      <section class="cards-grid">${data.map(x=>{const p=people.get(x.owner_id)||{};return `<article class="cross-card"><div class="card-top">${avatar(p,'avatar-small')}<div><b>${esc(p.display_name||'Member')}</b><small>${esc(p.roblox_username?'@'+p.roblox_username:'ROHBLOX member')} · ${esc(dateText(x.created_at))}</small></div>${statusPill(x.status)}</div><div class="exchange-arrow"><span>${esc(x.offering_game)}</span><b>⇄</b><span>${esc(x.wanted_game)}</span></div><div class="offer-grid"><div><small>OFFERING</small><p>${esc(x.offering_items)}</p></div><div><small>LOOKING FOR</small><p>${esc(x.wanted_items)}</p></div></div>${x.notes?`<p class="muted">${esc(x.notes)}</p>`:''}<div class="card-bottom">${x.owner_id===state.user?.id?`<button class="btn btn-small btn-ghost" data-close-cross="${esc(x.id)}">Close post</button>`:`<button class="btn btn-small btn-secondary" data-contact="${esc(x.owner_id)}">Contact member</button>`}</div></article>`}).join('')||empty('No cross-trade posts yet','Create a post to start the board.')}</section>`;
+    $('#toggleCross').onclick=()=>{if(!requireUser('create a cross-trade post'))return;$('#crossComposer').hidden=!$('#crossComposer').hidden;};
+  }
+  async function renderCommunity() {
+    const channels=['general','trading','help','cross-trading','cross-trade-vouches'];
+    if(!channels.includes(state.communityChannel))state.communityChannel='general';
+    const data=await rows(db.from('community_messages').select('*').eq('channel',state.communityChannel).order('created_at',{ascending:true}).limit(120));
+    const people=await fetchPeople(data.map(x=>x.user_id));
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">MEMBER CHANNELS</div><h2>Community</h2><p>Five public channels. Keep messages helpful and do not post private information.</p></div><button class="btn btn-ghost" id="refreshChat">↻ Refresh</button></section>
+      <div class="chat-layout"><aside class="channel-list"><div class="eyebrow">CHANNELS</div>${channels.map(c=>`<button class="channel-button ${c===state.communityChannel?'active':''}" data-channel="${c}"><span>#</span>${c}</button>`).join('')}</aside><section class="chat-box"><div class="chat-head"><b># ${esc(state.communityChannel)}</b><small>${state.communityChannel==='cross-trade-vouches'?'Member feedback is not proof of safety. Verify independently.':'Public member conversation'}</small></div><div class="chat-messages" id="chatMessages">${data.map(x=>{const p=people.get(x.user_id)||{};return `<article class="chat-message">${avatar(p,'avatar-small')}<div><div class="chat-meta"><b>${esc(p.display_name||'Member')}</b><time>${esc(dateText(x.created_at))}</time></div><p>${esc(x.message)}</p></div></article>`}).join('')||empty('No messages yet','Start the conversation in this channel.')}</div><form class="chat-form" data-form="chat"><textarea name="message" maxlength="1500" rows="2" required placeholder="Write a message…"></textarea><button class="btn btn-primary">Send</button></form></section></div>`;
+    $('#refreshChat').onclick=renderCommunity;
+    $('#chatMessages').scrollTop=$('#chatMessages').scrollHeight;
+  }
+  async function renderTrades() {
+    const uid=state.user.id;
+    const data=await rows(db.from('trades').select('*').or(`initiator_id.eq.${uid},recipient_id.eq.${uid}`).order('created_at',{ascending:false}).limit(80));
+    const people=await fetchPeople(data.flatMap(x=>[x.initiator_id,x.recipient_id]));
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">OFFER MANAGEMENT</div><h2>Trade center</h2><p>Keep a written record of offers and completion confirmations.</p></div><span class="soft-tag">${data.length} records</span></section>
+      <section class="panel"><h3>Find a member</h3><form class="filter-row" data-form="member-search"><input name="term" required placeholder="Search display name or Roblox username"><button class="btn btn-secondary">Search</button></form><div id="memberResults" class="member-results"></div></section>
+      <section class="panel composer" id="tradeComposer" ${state.selectedRecipient?'':'hidden'}><div class="panel-head"><h3>Send an offer</h3><button class="text-link" id="clearRecipient">Clear member</button></div><p class="muted">To: <b id="recipientName">${esc(state.selectedRecipient?.display_name||'')}</b></p><form class="form-grid" data-form="trade"><label>Game<input name="game" maxlength="60" required></label><label>Trade type<select name="trade_type"><option value="standard">Same-game trade</option><option value="cross">Cross-game offer</option></select></label><label>Items you offer<textarea name="offering" required maxlength="1000" rows="3"></textarea></label><label>Items you want<textarea name="requesting" required maxlength="1000" rows="3"></textarea></label><label class="wide">Notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label><div class="wide"><button class="btn btn-primary">Send trade request</button></div></form></section>
+      <section class="trade-list">${data.map(x=>{const incoming=x.recipient_id===uid, other=people.get(incoming?x.initiator_id:x.recipient_id)||{},o=x.offer||{};return `<article class="panel trade-record"><div class="card-top">${avatar(other,'avatar-small')}<div><b>${esc(other.display_name||'Member')}</b><small>${incoming?'Incoming offer':'Your offer'} · ${esc(dateText(x.created_at))}</small></div>${statusPill(x.status)}</div><div class="offer-grid"><div><small>OFFERING</small><p>${esc(o.offering||'—')}</p></div><div><small>REQUESTING</small><p>${esc(o.requesting||'—')}</p></div></div><small class="muted">${esc(o.game||'Game not specified')} · ${esc(o.trade_type||'standard')} trade</small><div class="button-row compact">${incoming&&x.status==='pending'?`<button class="btn btn-small btn-primary" data-trade-action="accept" data-id="${esc(x.id)}">Accept</button><button class="btn btn-small btn-ghost" data-trade-action="decline" data-id="${esc(x.id)}">Decline</button>`:''}${!incoming&&['pending','accepted'].includes(x.status)?`<button class="btn btn-small btn-ghost" data-trade-action="cancel" data-id="${esc(x.id)}">Cancel request</button>`:''}${x.status==='accepted'?`<button class="btn btn-small btn-secondary" data-trade-action="complete" data-id="${esc(x.id)}">${(incoming?x.recipient_completed:x.initiator_completed)?'Completion recorded':'Confirm completed'}</button>`:''}<button class="btn btn-small btn-ghost" data-open-thread="${esc(x.id)}">Trade chat</button></div><p class="muted small">You: ${(incoming?x.recipient_completed:x.initiator_completed)?'confirmed':'not confirmed'} · Other member: ${(incoming?x.initiator_completed:x.recipient_completed)?'confirmed':'not confirmed'}</p></article>`}).join('')||empty('No trade records','Find a member and send your first offer.')}</section>
+      <section class="panel thread-panel" id="threadPanel" hidden></section>`;
+    $('#clearRecipient')?.addEventListener('click',()=>{state.selectedRecipient=null;renderTrades();});
+    if(state.openTradeId) await renderTradeThread(state.openTradeId);
+  }
+  async function renderTradeThread(id) {
+    const [tradeRows,msgs]=await Promise.all([
+      rows(db.from('trades').select('id,status').eq('id',id).limit(1)),
+      rows(db.from('trade_messages').select('*').eq('trade_id',id).order('created_at').limit(100))
+    ]);
+    const t=tradeRows[0], panel=$('#threadPanel');
+    if(!t||!panel)return;
+    const people=await fetchPeople(msgs.map(x=>x.sender_id));
+    panel.hidden=false;
+    panel.innerHTML=`<div class="panel-head"><div><div class="eyebrow">TRADE CONVERSATION</div><h3>Trade chat</h3></div><button class="text-link" id="closeThread">Close</button></div><div class="thread-messages">${msgs.map(x=>`<article class="thread-message ${x.sender_id===state.user.id?'mine':''}"><b>${esc(people.get(x.sender_id)?.display_name||'Member')}</b><p>${esc(x.message)}</p><time>${esc(dateText(x.created_at))}</time></article>`).join('')||empty('No messages','Use this space to discuss the offer.')}</div>${['pending','accepted'].includes(t.status)?`<form class="chat-form" data-form="trade-message"><input type="hidden" name="trade_id" value="${esc(id)}"><textarea name="message" required maxlength="2000" rows="2" placeholder="Write about this trade…"></textarea><button class="btn btn-primary">Send</button></form>`:'<p class="muted">This trade is closed. The conversation is read-only.</p>'}`;
+    $('#closeThread').onclick=()=>{state.openTradeId=null;panel.hidden=true;};
+  }
+  async function renderMiddleman() {
+    const uid=state.user.id;
+    const data=await rows(db.from('mm_requests').select('*').or(`requester_id.eq.${uid},other_party_id.eq.${uid},assigned_mm_id.eq.${uid}`).order('created_at',{ascending:false}).limit(60));
+    const people=await fetchPeople(data.flatMap(x=>[x.requester_id,x.other_party_id,x.assigned_mm_id]));
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">TRUSTED ASSISTANCE</div><h2>Middleman queue</h2><p>Submit a request for review. A request is not a guarantee that a middleman is available or trustworthy.</p></div></section>
+      <section class="panel"><h3>Request assistance</h3><form class="stack-form" data-form="middleman"><label>Other party's ROHBLOX ID or username (optional)<input name="other_party" maxlength="80"></label><label>Trade details<textarea name="details" maxlength="2000" rows="4" required placeholder="Describe the games, items and parties involved. Do not include login credentials."></textarea></label><button class="btn btn-primary">Submit request</button></form></section>
+      <section class="trade-list">${data.map(x=>`<article class="panel"><div class="card-top"><div><b>${esc(people.get(x.requester_id)?.display_name||'Member')} ↔ ${esc(people.get(x.other_party_id)?.display_name||'Not specified')}</b><small>${esc(dateText(x.created_at))}</small></div>${statusPill(x.status)}</div><p>${esc(x.details||'No details.')}</p><small class="muted">Assigned middleman: ${esc(people.get(x.assigned_mm_id)?.display_name||'Not assigned')}</small></article>`).join('')||empty('No requests yet','Your middleman requests will appear here.')}</section>`;
+  }
+  async function renderGiveaways() {
+    const data=await rows(db.from('giveaways').select('*').neq('status','draft').order('created_at',{ascending:false}).limit(80));
+    const entries=state.user?await rows(db.from('giveaway_entries').select('giveaway_id').eq('user_id',state.user.id)): [];
+    const joined=new Set(entries.map(x=>x.giveaway_id));
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">COMMUNITY EVENTS</div><h2>Giveaways</h2><p>Join open community giveaways. Review the host's rules and never share account credentials.</p></div></section>
+      <section class="cards-grid">${data.map(x=>`<article class="panel"><div class="card-top"><span class="soft-tag">GIVEAWAY</span>${statusPill(x.status)}</div><h3>${esc(x.title)}</h3><p>${esc(x.description||'No description.')}</p><small class="muted">Ends: ${esc(dateText(x.ends_at))}</small><div class="card-bottom">${joined.has(x.id)?'<span class="soft-tag">You joined</span>':x.status==='open'&&new Date(x.ends_at)>new Date()?`<button class="btn btn-primary btn-small" data-join-giveaway="${esc(x.id)}">Join giveaway</button>`:'<span class="muted">Closed</span>'}</div></article>`).join('')||empty('No giveaways available','Open community giveaways will appear here.')}</section>`;
+  }
+  async function renderNotifications() {
+    const data=await rows(db.from('notifications').select('*').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(100));
+    state.unread=data.filter(x=>!x.read_at).length;paintHeader();
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">ACTIVITY FEED</div><h2>Notifications</h2><p>Trade requests and status updates appear here.</p></div><button class="btn btn-ghost" id="refreshNotifications">↻ Refresh</button></section>
+      <section class="notification-list">${data.map(x=>`<article class="panel notification ${x.read_at?'is-read':'is-unread'}"><div><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(dateText(x.created_at))}</small></div>${x.read_at?'<span class="muted">Read</span>':`<button class="btn btn-small btn-ghost" data-read="${esc(x.id)}">Mark read</button>`}</article>`).join('')||empty('You are all caught up','New notifications will appear here.')}</section>`;
+    $('#refreshNotifications').onclick=renderNotifications;
+  }
+  async function renderProfile() {
+    if(!state.profile)await loadProfile();
+    const p=state.profile;
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">MEMBER PROFILE</div><h2>My profile</h2><p>Edit the public details other ROHBLOX members can see. Your login email stays private.</p></div></section>
+      <div class="profile-layout"><aside class="panel profile-preview">${avatar(p,'avatar-large')}<h3>${esc(p.display_name||'Member')}</h3><p>${esc(p.roblox_username?'@'+p.roblox_username:'Roblox username not linked')}</p><p>${esc(p.bio||'No bio added.')}</p><span class="soft-tag">${esc(p.account_status||'active')}</span></aside><section class="panel"><h3>Edit profile</h3><form class="form-grid" data-form="profile"><label>Display name<input name="display_name" required minlength="1" maxlength="32" value="${esc(p.display_name||'')}"></label><label>Roblox username<input name="roblox_username" maxlength="40" value="${esc(p.roblox_username||'')}"></label><label class="wide">Roblox user ID (optional)<input name="roblox_user_id" value="${esc(p.roblox_user_id||'')}" maxlength="30"></label><label class="wide">Public avatar image URL<input name="avatar_url" value="${esc(p.avatar_url||'')}" maxlength="500" type="url" placeholder="https://…"><small class="form-hint">Use a public image URL. This site does not ask for Roblox login details or verify account ownership.</small></label><label class="wide">Bio<textarea name="bio" maxlength="300" rows="4">${esc(p.bio||'')}</textarea></label><div class="wide"><small class="muted">Login email: ${esc(state.user.email||'Unavailable')}</small><button class="btn btn-primary">Save profile</button></div></form></section></div>`;
+  }
+  function renderReports() {
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">COMMUNITY SAFETY</div><h2>Report a concern</h2><p>Report suspicious activity, impersonation, harassment or a trade-related concern.</p></div></section><section class="panel narrow"><form class="stack-form" data-form="report"><label>Reason<input name="reason" required minlength="3" maxlength="120"></label><label>Details<textarea name="details" maxlength="2000" rows="5"></textarea></label><button class="btn btn-primary">Submit private report</button></form></section>`;
+  }
+  const adminColumns={
+    profiles:['id','display_name','roblox_username','account_status','created_at'],
+    cross_trade_posts:['id','owner_id','offering_game','wanted_game','offering_items','wanted_items','status','created_at'],
+    listings:['id','seller_id','game','title','description','status','created_at'],
+    trades:['id','initiator_id','recipient_id','status','created_at'],
+    reports:['id','reporter_id','target_user_id','reason','details','status','created_at'],
+    mm_requests:['id','requester_id','other_party_id','assigned_mm_id','details','status','created_at'],
+    giveaways:['id','host_id','title','description','status','ends_at','created_at'],
+    community_messages:['id','user_id','channel','message','created_at'],
+    item_values:['id','game','item_name','rarity','value','demand','source_name','source_url','trend','stability','is_active','updated_at'],
+    admin_audit_logs:['id','actor_id','action','target_user_id','target_table','target_id','details','created_at'],
+    giveaway_entries:['id','giveaway_id','user_id','created_at']
+  };
+  async function renderAdmin() {
+    if(!state.isAdmin||!state.user){main.innerHTML=empty('Admin access required','Sign in with the account listed in rohblox_admins.');return;}
+    const table=adminColumns[state.adminSection]?state.adminSection:'profiles';
+    const cols=adminColumns[table];
+    const order=table==='item_values'?'updated_at':'created_at';
+    const data=await rows(db.from(table).select(cols.join(',')).order(order,{ascending:false}).limit(100));
+    main.innerHTML=`<section class="section-intro"><div><div class="eyebrow">PRIVILEGED WORKSPACE</div><h2>Administration</h2><p>Member moderation, marketplace review and audit history. Actions are checked by Supabase RLS.</p></div><span class="soft-tag">Verified admin</span></section>
+      ${table==='giveaways'?`<section class="panel composer"><h3>Create a giveaway</h3><form class="form-grid" data-form="admin-giveaway"><label>Title<input name="title" maxlength="120" minlength="3" required></label><label>End date and time<input name="ends_at" type="datetime-local" required></label><label class="wide">Description<textarea name="description" maxlength="2000" rows="3"></textarea></label><div class="wide"><button class="btn btn-primary">Publish giveaway</button></div></form></section>`:''}
+      ${table==='item_values'?`<section class="panel composer"><h3>Add a value reference</h3><form class="form-grid" data-form="admin-value"><label>Game<input name="game" maxlength="60" required></label><label>Item name<input name="item_name" maxlength="120" required></label><label>Value<input name="value" type="number" min="0" step="0.01" required></label><label>Rarity<input name="rarity" maxlength="60"></label><label>Demand<input name="demand" maxlength="60"></label><label>Value unit<input name="value_unit" maxlength="40" placeholder="Community points"></label><label>Source name<input name="source_name" maxlength="120"></label><label>Source URL<input name="source_url" type="url" maxlength="500"></label><label>Trend<input name="trend" maxlength="40"></label><label>Stability<input name="stability" maxlength="40"></label><div class="wide"><button class="btn btn-primary">Add value reference</button></div></form></section>`:''}
+      <section class="panel"><div class="filter-row"><select id="adminSection">${Object.keys(adminColumns).map(k=>`<option value="${k}" ${k===table?'selected':''}>${k.replaceAll('_',' ')}</option>`).join('')}</select><button class="btn btn-secondary" id="refreshAdmin">↻ Refresh</button></div><div class="admin-records">${data.map(row=>adminRow(table,row)).join('')||empty('No records','There are no records in this section yet.')}</div></section>`;
+    $('#adminSection').onchange=e=>{state.adminSection=e.target.value;renderAdmin();};
+    $('#refreshAdmin').onclick=renderAdmin;
+  }
+  function adminRow(table,row) {
+    const title=row.display_name||row.title||row.reason||row.action||row.offering_game||row.channel||table;
+    const details=row.details||row.description||row.message||row.offering_items||'';
+    let actions='';
+    if(table==='profiles') {
+      const s=row.account_status||'active';
+      actions=s==='active'?`<button class="btn btn-small btn-ghost" data-admin="${esc(row.id)}" data-kind="restricted">Restrict</button><button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="banned">Ban</button>`:`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="active">Restore account</button>`;
+    } else if(table==='cross_trade_posts'&&row.status==='open') actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-cross">Close post</button>`;
+    else if(table==='listings'&&row.status!=='closed') actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-listing">Close listing</button>`;
+    else if(table==='reports'&&!['resolved','dismissed'].includes(row.status)) actions=`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="review-report">Review</button><button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="resolve-report">Resolve</button>`;
+    else if(table==='mm_requests'&&!['completed','cancelled'].includes(row.status)) actions=`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="assign-mm">Assign to me</button><button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="complete-mm">Complete</button>`;
+    else if(table==='giveaways'&&row.status==='open') actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-giveaway">Close giveaway</button>`;
+    else if(table==='item_values') actions=`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="toggle-value" data-current="${row.is_active?'true':'false'}">${row.is_active?'Deactivate':'Activate'}</button>`;
+    else if(table==='trades'&&!['completed','cancelled','declined'].includes(row.status)) actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-trade">Close trade</button>`;
+    else if(table==='community_messages') actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="delete-message">Remove message</button>`;
+    return `<article class="admin-row"><div><b>${esc(title)}</b><p>${esc(details).slice(0,260)}</p><small>${esc(table)} · ${esc(String(row.id||''))} · ${esc(dateText(row.created_at||row.updated_at))}</small></div><div class="admin-row-actions">${actions||statusPill(row.status||row.account_status||'logged')}</div></article>`;
+  }
+  async function audit(action,targetTable,targetId,targetUser,details={}) {
+    const {error}=await db.from('admin_audit_logs').insert({
+      actor_id:state.user.id,action,target_table:targetTable,target_id:String(targetId||''),
+      target_user_id:targetUser||null,details
+    });
+    if(error) console.warn('Audit log failed:',error.message);
+  }
+  async function handleAdminAction(id,kind) {
+    if(!state.isAdmin)return;
+    if(!confirm('Apply this administration action?'))return;
+    let table,patch,targetUser=null,action=kind;
+    if(['active','restricted','banned'].includes(kind)) {
+      table='profiles';patch={account_status:kind};targetUser=id;
+    } else if(kind==='close-cross'){table='cross_trade_posts';patch={status:'closed',updated_at:new Date().toISOString()};}
+    else if(kind==='close-listing'){table='listings';patch={status:'closed',updated_at:new Date().toISOString()};}
+    else if(kind==='close-trade'){table='trades';patch={status:'cancelled',updated_at:new Date().toISOString()};}
+    else if(kind==='toggle-value'){table='item_values';patch={is_active:!(await rows(db.from('item_values').select('is_active').eq('id',id).limit(1)))[0]?.is_active,updated_at:new Date().toISOString()};}
+    else if(kind==='review-report'){table='reports';patch={status:'reviewing'};}
+    else if(kind==='resolve-report'){table='reports';patch={status:'resolved'};}
+    else if(kind==='assign-mm'){table='mm_requests';patch={assigned_mm_id:state.user.id,status:'assigned',updated_at:new Date().toISOString()};}
+    else if(kind==='complete-mm'){table='mm_requests';patch={status:'completed',updated_at:new Date().toISOString()};}
+    else if(kind==='close-giveaway'){table='giveaways';patch={status:'closed'};}
+    else if(kind==='delete-message'){table='community_messages';const {error}=await db.from(table).delete().eq('id',id);if(error)throw error;await audit(action,table,id,null,{});toast('Message removed.','success');return renderAdmin();}
+    else return;
+    const {error}=await db.from(table).update(patch).eq('id',id);
+    if(error)throw error;
+    await audit(action,table,id,targetUser,patch);
+    toast('Administration action saved.','success');
+    await renderAdmin();
+  }
+  async function handleForm(form) {
+    const action=form.dataset.form, v=new FormData(form), btn=$('button[type="submit"],button:not([type])',form);
+    if(btn){btn.disabled=true;btn.dataset.old=btn.textContent;btn.textContent='Saving…';}
+    try {
+      if(action==='listing') {
+        if(!requireUser('post a listing'))return;
+        const asking=clean(v.get('asking_value'));
+        const {error}=await db.from('listings').insert({seller_id:state.user.id,game:clean(v.get('game')),title:clean(v.get('title')),description:clean(v.get('description')),asking_value:asking?Number(asking):null,item_details:[]});
+        if(error)throw error;toast('Listing published.','success');await renderMarketplace();
+      } else if(action==='cross') {
+        if(!requireUser('create a cross-trade post'))return;
+        const {error}=await db.from('cross_trade_posts').insert({owner_id:state.user.id,offering_game:clean(v.get('offering_game')),wanted_game:clean(v.get('wanted_game')),offering_items:clean(v.get('offering_items')),wanted_items:clean(v.get('wanted_items')),notes:clean(v.get('notes'))});
+        if(error)throw error;toast('Cross-trade post published.','success');await renderCrossTrading();
+      } else if(action==='chat') {
+        if(!requireUser('send a message'))return;
+        const {error}=await db.from('community_messages').insert({user_id:state.user.id,channel:state.communityChannel,message:clean(v.get('message'))});
+        if(error)throw error;await renderCommunity();
+      } else if(action==='member-search') {
+        const term=clean(v.get('term'));
+        const [byName,byRoblox]=await Promise.all([
+          db.from('profiles').select('id,display_name,roblox_username,avatar_url').ilike('display_name',`%${term}%`).neq('id',state.user.id).limit(10),
+          db.from('profiles').select('id,display_name,roblox_username,avatar_url').ilike('roblox_username',`%${term}%`).neq('id',state.user.id).limit(10)
+        ]);
+        if(byName.error)throw byName.error;if(byRoblox.error)throw byRoblox.error;
+        const found=new Map();[...(byName.data||[]),...(byRoblox.data||[])].forEach(p=>found.set(p.id,p));
+        const data=[...found.values()].slice(0,10);
+        $('#memberResults').innerHTML=data.map(p=>`<button class="member-result" type="button" data-select-recipient="${esc(p.id)}" data-name="${esc(p.display_name)}">${avatar(p,'avatar-small')}<span><b>${esc(p.display_name)}</b><small>${esc(p.roblox_username?'@'+p.roblox_username:'ROHBLOX member')}</small></span></button>`).join('')||'<p class="muted">No members found. Check the username or display name.</p>';
+        state.memberLookup=data;
+      } else if(action==='trade') {
+        if(!requireUser('send a trade request'))return;
+        if(!state.selectedRecipient)throw new Error('Search for and select a member first.');
+        const offer={game:clean(v.get('game')),trade_type:clean(v.get('trade_type')),offering:clean(v.get('offering')),requesting:clean(v.get('requesting')),notes:clean(v.get('notes'))};
+        const {error}=await db.from('trades').insert({initiator_id:state.user.id,recipient_id:state.selectedRecipient.id,offer});
+        if(error)throw error;state.selectedRecipient=null;toast('Trade request sent.','success');await renderTrades();
+      } else if(action==='trade-message') {
+        const {error}=await db.from('trade_messages').insert({trade_id:v.get('trade_id'),sender_id:state.user.id,message:clean(v.get('message'))});
+        if(error)throw error;state.openTradeId=v.get('trade_id');await renderTrades();
+      } else if(action==='middleman') {
+        if(!requireUser('request middleman assistance'))return;
+        const target=clean(v.get('other_party'));
+        let otherId=null;
+        if(target) {
+          const [byRoblox,byName]=await Promise.all([
+            db.from('profiles').select('id').eq('roblox_username',target).neq('id',state.user.id).limit(2),
+            db.from('profiles').select('id').eq('display_name',target).neq('id',state.user.id).limit(2)
+          ]);
+          if(byRoblox.error)throw byRoblox.error;if(byName.error)throw byName.error;
+          const matches=new Set([...(byRoblox.data||[]),...(byName.data||[])].map(x=>x.id));
+          if(matches.size===1)otherId=[...matches][0];
+          else if(matches.size>1)throw new Error('That name matches more than one member. Ask the other party to share their exact ROHBLOX member name.');
+          else throw new Error('No matching ROHBLOX member found for the other party.');
+        }
+        const {error}=await db.from('mm_requests').insert({requester_id:state.user.id,other_party_id:otherId,details:clean(v.get('details'))});
+        if(error)throw error;toast('Middleman request submitted.','success');await renderMiddleman();
+      } else if(action==='profile') {
+        const patch={display_name:clean(v.get('display_name')),roblox_username:clean(v.get('roblox_username'))||null,roblox_user_id:clean(v.get('roblox_user_id'))||null,avatar_url:safeImage(clean(v.get('avatar_url')))||null,bio:clean(v.get('bio'))};
+        const {data,error}=await db.from('profiles').update(patch).eq('id',state.user.id).select('*').single();
+        if(error)throw error;state.profile=data;paintHeader();toast('Profile saved.','success');await renderProfile();
+      } else if(action==='report') {
+        const {error}=await db.from('reports').insert({reporter_id:state.user.id,reason:clean(v.get('reason')),details:clean(v.get('details'))});
+        if(error)throw error;toast('Report submitted privately.','success');form.reset();
+      } else if(action==='admin-value') {
+        if(!state.isAdmin)throw new Error('Administrator access is required.');
+        const value=Number(v.get('value'));
+        if(!Number.isFinite(value)||value<0)throw new Error('Enter a valid non-negative value.');
+        const patch={game:clean(v.get('game')),item_name:clean(v.get('item_name')),value,rarity:clean(v.get('rarity'))||null,demand:clean(v.get('demand'))||null,value_unit:clean(v.get('value_unit'))||null,source_name:clean(v.get('source_name'))||null,source_url:safeImage(clean(v.get('source_url')))||null,trend:clean(v.get('trend'))||null,stability:clean(v.get('stability'))||null,is_active:true};
+        const {data,error}=await db.from('item_values').insert(patch).select('id').single();
+        if(error)throw error;await audit('create-value-reference','item_values',data.id,null,{game:patch.game,item_name:patch.item_name});toast('Value reference added.','success');await renderAdmin();
+      } else if(action==='admin-giveaway') {
+        if(!state.isAdmin)throw new Error('Administrator access is required.');
+        const ends=new Date(v.get('ends_at'));
+        if(Number.isNaN(ends.getTime())||ends<=new Date())throw new Error('Choose a future end date and time.');
+        const {data,error}=await db.from('giveaways').insert({host_id:state.user.id,title:clean(v.get('title')),description:clean(v.get('description')),ends_at:ends.toISOString(),status:'open'}).select('id').single();
+        if(error)throw error;await audit('create-giveaway','giveaways',data.id,null,{title:clean(v.get('title'))});toast('Giveaway published.','success');await renderAdmin();
+      } else if(action==='auth') {
+        await handleAuth(form);
+      }
+    } finally {
+      if(btn){btn.disabled=false;btn.textContent=btn.dataset.old||'Submit';}
+    }
+  }
+  async function handleAuth(form) {
+    const v=new FormData(form), email=clean(v.get('email')).toLowerCase(), password=String(v.get('password')||''), msg=$('#authMessage');
+    msg.textContent='';
+    try {
+      if(state.authMode==='signup') {
+        if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+        const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0],data:{display_name:clean(v.get('display_name'))||email.split('@')[0]}}});
+        if(error)throw error;msg.textContent='Account created. Check your email for a confirmation link if email confirmation is enabled.';
+      } else if(state.authMode==='signin') {
+        const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+        closeAuth();toast('Signed in.','success');
+      } else if(state.authMode==='recover') {
+        const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+        if(error)throw error;msg.textContent='If that email is registered, a reset link has been sent. Check your inbox and spam folder.';
+      } else if(state.authMode==='update') {
+        const confirm=String(v.get('confirm_password')||'');
+        if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+        if(password!==confirm)throw new Error('The passwords do not match.');
+        const {error}=await db.auth.updateUser({password});if(error)throw error;
+        closeAuth();toast('Password updated.','success');
+      }
+    } catch(e){msg.textContent=e.message||'Authentication failed.';}
+  }
+  function renderAuthMode() {
+    const m=state.authMode;
+    $('#authTitle').textContent=m==='signup'?'Create your account':m==='recover'?'Reset password':m==='update'?'Choose a new password':'Welcome back';
+    $('#authSubtitle').textContent=m==='signup'?'Join the ROHBLOX community.':m==='recover'?'We will email a secure reset link.':m==='update'?'Enter and confirm your new password.':'Sign in to manage your member account.';
+    $('#authModeTabs').hidden=['recover','update'].includes(m);
+    $('#forgotPassword').hidden=['signup','recover','update'].includes(m);
+    $('#authFields').innerHTML=(m!=='update'?`<label>Email address<input name="email" type="email" required autocomplete="email"></label>`:'')+(m==='signup'?`<label>Display name<input name="display_name" maxlength="32" autocomplete="nickname"></label>`:'')+(['signin','signup','update'].includes(m)?`<label>${m==='update'?'New password':'Password'}<input name="password" type="password" required minlength="8" autocomplete="${m==='signin'?'current-password':'new-password'}"></label>`:'')+(m==='update'?`<label>Confirm new password<input name="confirm_password" type="password" required minlength="8"></label>`:'');
+    $('#authSubmit').textContent=m==='signup'?'Create account':m==='recover'?'Send reset link':m==='update'?'Update password':'Sign in';
+    $$('#authModeTabs button').forEach(b=>b.classList.toggle('active',b.dataset.authMode===m));
+    $('#authMessage').textContent='';
+  }
+  function openAuth(mode='signin'){state.authMode=mode;renderAuthMode();$('#authModal').classList.add('is-open');$('#authModal').setAttribute('aria-hidden','false');$('#accountPopover').hidden=true;}
+  function closeAuth(){$('#authModal').classList.remove('is-open');$('#authModal').setAttribute('aria-hidden','true');}
+  async function handleTradeAction(id,action) {
+    const {error}=await db.rpc('respond_trade',{p_trade:id,p_action:action});
+    if(error)throw error;
+    toast(`Trade ${action==='complete'?'completion recorded':action+'ed'}.`,'success');
+    await renderTrades();
+  }
+
+  document.addEventListener('click',async event=>{
+    const page=event.target.closest('[data-page]');
+    if(page){event.preventDefault();navigate(page.dataset.page);return;}
+    const ch=event.target.closest('[data-channel]');
+    if(ch){state.communityChannel=ch.dataset.channel;await renderCommunity();return;}
+    const sel=event.target.closest('[data-select-recipient]');
+    if(sel){state.selectedRecipient=(state.memberLookup||[]).find(x=>x.id===sel.dataset.selectRecipient)||{id:sel.dataset.selectRecipient,display_name:sel.dataset.name};$('#recipientName').textContent=state.selectedRecipient.display_name;$('#tradeComposer').hidden=false;return;}
+    const trade=event.target.closest('[data-trade-action]');
+    if(trade){try{await handleTradeAction(trade.dataset.id,trade.dataset.tradeAction);}catch(e){showError(e);}return;}
+    const thread=event.target.closest('[data-open-thread]');
+    if(thread){state.openTradeId=thread.dataset.openThread;await renderTradeThread(state.openTradeId);return;}
+    const contact=event.target.closest('[data-contact]');
+    if(contact){if(!requireUser('contact another member'))return;state.selectedRecipient={id:contact.dataset.contact,display_name:'Selected member'};navigate('trades');await renderTrades();$('#tradeComposer').hidden=false;$('#recipientName').textContent='Selected member';return;}
+    const closeListing=event.target.closest('[data-close-listing]');
+    if(closeListing){const {error}=await db.from('listings').update({status:'closed'}).eq('id',closeListing.dataset.closeListing).eq('seller_id',state.user.id);if(error)showError(error);else{toast('Listing closed.','success');renderMarketplace();}return;}
+    const closeCross=event.target.closest('[data-close-cross]');
+    if(closeCross){const {error}=await db.from('cross_trade_posts').update({status:'closed'}).eq('id',closeCross.dataset.closeCross).eq('owner_id',state.user.id);if(error)showError(error);else{toast('Cross-trade post closed.','success');renderCrossTrading();}return;}
+    const join=event.target.closest('[data-join-giveaway]');
+    if(join){if(!requireUser('join a giveaway'))return;const {error}=await db.from('giveaway_entries').insert({giveaway_id:join.dataset.joinGiveaway,user_id:state.user.id});if(error&&error.code!=='23505')showError(error);else{toast('Giveaway entry saved.','success');renderGiveaways();}return;}
+    const read=event.target.closest('[data-read]');
+    if(read){const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',read.dataset.read).eq('user_id',state.user.id);if(error)showError(error);else renderNotifications();return;}
+    const admin=event.target.closest('[data-admin]');
+    if(admin){try{await handleAdminAction(admin.dataset.admin,admin.dataset.kind);}catch(e){showError(e);}return;}
+    if(event.target.closest('#menuToggle')){$('#sidebar').classList.toggle('is-open');$('#mobileScrim').classList.toggle('is-visible');return;}
+    if(event.target.closest('#mobileScrim')){$('#sidebar').classList.remove('is-open');$('#mobileScrim').classList.remove('is-visible');return;}
+    if(event.target.closest('#authButton')){if(state.user)$('#accountPopover').hidden=!$('#accountPopover').hidden;else openAuth('signin');return;}
+    if(event.target.closest('#signOutButton')){const {error}=await db.auth.signOut();if(error)showError(error);else toast('Logged out.','success');return;}
+    if(event.target.closest('#closeAuth')){closeAuth();return;}
+    if(event.target.closest('#forgotPassword')){openAuth('recover');return;}
+    if(event.target.closest('#dismissNotice')){$('#globalNotice').remove();return;}
+    if(event.target.closest('#retry')){renderPage();return;}
+    if(event.target.closest('#closeThread')){state.openTradeId=null;$('#threadPanel').hidden=true;return;}
+    if(event.target.closest('#clearRecipient')){state.selectedRecipient=null;renderTrades();return;}
+    if(event.target.closest('#refreshAdmin')){renderAdmin();return;}
+    if(event.target.closest('#refreshNotifications')){renderNotifications();return;}
+  });
+  document.addEventListener('submit',async event=>{
+    const form=event.target.closest('form[data-form]');
+    if(!form)return;
+    event.preventDefault();
+    try{await handleForm(form);}catch(e){showError(e);}
+  });
+  $('#authForm').addEventListener('submit',event=>{event.preventDefault();handleAuth(event.currentTarget);});
+  $$('#authModeTabs button').forEach(b=>b.addEventListener('click',()=>openAuth(b.dataset.authMode)));
+  $('#closeAuth').addEventListener('click',closeAuth);
+  $('#authModal').addEventListener('click',e=>{if(e.target===$('#authModal'))closeAuth();});
+  document.addEventListener('click',e=>{if(!e.target.closest('.topbar-actions'))$('#accountPopover').hidden=true;});
+
+  db.auth.onAuthStateChange((event,session)=>{
+    state.session=session;state.user=session?.user||null;paintHeader();
+    if(event==='PASSWORD_RECOVERY')openAuth('update');
+    if(event==='SIGNED_OUT'){state.profile=null;state.isAdmin=false;state.selectedRecipient=null;$('#adminNav').hidden=true;if(['trades','middleman','profile','notifications','reports','admin'].includes(state.page))state.page='home';setTimeout(()=>{paintHeader();navigate(state.page);},0);}
+    if(['SIGNED_IN','INITIAL_SESSION','USER_UPDATED','TOKEN_REFRESHED'].includes(event)){
+      setTimeout(async()=>{
+        try{await loadProfile();await syncAdmin();await syncUnread();paintHeader();if(['SIGNED_IN','INITIAL_SESSION','USER_UPDATED'].includes(event))navigate(state.page);}
+        catch(e){console.warn('Session sync:',e.message);}
+      },0);
+    }
+  });
+  async function initialize(){
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+    state.session=data.session;state.user=data.session?.user||null;
+    if(state.user){await loadProfile();await syncAdmin();await syncUnread();}
+    paintHeader();
+    if(!pageInfo[state.page])state.page='home';
+    navigate(state.page);
+    const hash=location.hash;
+    if(hash.includes('type=recovery')||location.search.includes('type=recovery'))openAuth('update');
+  }
+  initialize().catch(e=>{console.error(e);main.innerHTML=errorBox(e.message);});
+
+})();
+</script>
+</body>
+</html>
