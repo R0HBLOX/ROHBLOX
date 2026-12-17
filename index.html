@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101126">
+  <meta name="description" content="ROHBLOX — community value references, member listings, trade records and community tools.">
+  <title>ROHBLOX — Trading & Value Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#home" data-page="home">
+        <span class="brand-mark">R</span>
+        <span class="brand-copy"><strong>ROHBLOX</strong><small>TRADING & VALUE HUB</small></span>
+      </a>
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Workspace">
+        <button class="nav-item active" data-page="home"><span>⌂</span>Overview</button>
+        <button class="nav-item" data-page="values"><span>◇</span>Value list</button>
+        <div class="side-caption side-caption-spaced">TRADING</div>
+        <button class="nav-item" data-page="marketplace"><span>▦</span>Trade listings</button>
+        <button class="nav-item" data-page="cross-trading"><span>⇄</span>Cross-trading</button>
+        <button class="nav-item" data-page="trades"><span>⇆</span>Trade center</button>
+        <button class="nav-item" data-page="calculator"><span>▥</span>Trade calculator</button>
+        <button class="nav-item" data-page="middleman"><span>◈</span>Middleman queue</button>
+        <button class="nav-item" data-page="community"><span>☷</span>Community</button>
+        <button class="nav-item" data-page="guide"><span>✦</span>AI Help</button>
+        <button class="nav-item" data-page="members"><span>♙</span>Members</button>
+        <button class="nav-item" data-page="giveaways"><span>✦</span>Giveaways</button>
+      </nav>
+      <div class="side-caption side-caption-spaced">YOUR ACCOUNT</div>
+      <nav class="side-nav">
+        <button class="nav-item" data-page="notifications"><span>♢</span>Notifications <i id="navUnread" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-page="profile"><span>◎</span>My profile</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span>Settings & themes</button>
+        <button class="nav-item" data-page="reports"><span>⚑</span>Report a concern</button>
+        <button class="nav-item" data-page="moderation" id="moderationNav" hidden><span>⚒</span>Moderation queue</button>
+        <button class="nav-item" data-page="roles" id="roleNav" hidden><span>♜</span>Role management</button>
+        <button class="nav-item admin-nav" data-page="admin" id="adminNav" hidden><span>♜</span>Administration</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="safety-note">
+        <strong><span class="pulse-dot"></span> Trade safely</strong>
+        <p>Never share passwords, browser cookies, recovery codes or private tokens. ROHBLOX does not hold items or payments.</p>
+      </div>
+      <div class="sidebar-footer">ROHBLOX COMMUNITY <span>•</span> Trading tools</div>
+    </aside>
+
+    <div class="mobile-scrim" id="mobileScrim"></div>
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open menu">☰</button>
+          <div><div class="eyebrow">COMMUNITY TRADING NETWORK</div><h1 id="pageTitle">Overview</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-count" title="Approximate connected browser sessions, not verified people"><i></i><b id="liveCountText">Connecting…</b></span>
+          <button class="icon-button notification-shortcut" data-page="notifications" aria-label="Notifications">♢<i id="topUnread" class="unread-dot" hidden></i></button>
+          <button class="btn btn-primary btn-small" id="authButton">Sign in</button>
+          <div class="account-popover" id="accountPopover" hidden>
+            <div class="account-summary"><span class="avatar avatar-small" id="accountAvatar">R</span><div><b id="accountName">Member</b><small id="accountEmail"></small></div></div>
+            <button data-page="profile">My profile</button>
+            <button id="signOutButton" class="danger-text">Log out</button>
+          </div>
+        </div>
+      </header>
+      <div class="notice-strip" id="globalNotice">
+        <span class="notice-icon">✧</span>
+        <p>Value records and member listings are community references, not guarantees. Verify details and follow each game's rules before arranging an exchange.</p>
+        <button id="dismissNotice" aria-label="Dismiss notice">×</button>
+      </div>
+      <div class="page-wrap" id="mainContent">
+        <section class="loading-screen"><span class="spinner"></span><p>Loading ROHBLOX…</p></section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="closeAuth" aria-label="Close">×</button>
+      <div class="brand modal-brand"><span class="brand-mark">R</span><span class="brand-copy"><strong>ROHBLOX</strong><small>MEMBER ACCESS</small></span></div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p id="authSubtitle" class="muted">Sign in to manage your member account.</p>
+      <div class="auth-tabs" id="authModeTabs">
+        <button data-auth-mode="signin" class="active">Sign in</button>
+        <button data-auth-mode="signup">Create account</button>
+      </div>
+      <form id="authForm" class="stack-form"><div id="authFields"></div>
+        <button class="btn btn-primary full-width" id="authSubmit" type="submit">Sign in</button>
+        <p class="form-message" id="authMessage" role="status"></p>
+      </form>
+      <div class="auth-bottom"><button id="forgotPassword" class="text-link">Forgot password?</button><small>Use an email address you can access.</small></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CONFIG = {
+    url: 'https://ogpnceeooxijpcqepwll.supabase.co',
+    key: 'sb_publishable_dFyv6KaHqQ6bUUwX0IMP_g_xn7M9pnf',
+    aiFunctionSlug: 'smooth-action'
+  };
+  let catalogPickerCounter=0;
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const main = $('#mainContent');
+  const state = {
+    user:null, session:null, profile:null, isAdmin:false, isMM:false, isVip:false, roles:[], canManageRoles:false, canManageCatalog:false, canManageMiddlemen:false, canManageGiveaways:false, canManageModeration:false, onlineChannel:null, onlineCount:0, calcCatalog:[], calcGive:[], calcGet:[],
+    page:location.hash.slice(1)||'home', authMode:'signin',
+    communityChannel:'general', communityRealtimeChannel:null, adminSection:'profiles', catalogTab:'games', editingValueId:null, editingRoleCode:null, catalogGames:[], catalogItems:[], valuePage:1, guideHistory:[],
+    selectedRecipient:null, selectedListing:null, openTradeId:null, viewProfileId:null,
+    unread:0, busy:false
+  };
+  const pageInfo = {
+    home:['Overview','Your community activity at a glance'],
+    values:['Value list','Search community item references'],
+    calculator:['Trade calculator','Compare item values on both sides of a trade'],
+    roles:['Role management','Manage member roles within your position'],
+    moderation:['Moderation queue','Review community reports and content safely'],
+    marketplace:['Marketplace','Browse member listings'],
+    'cross-trading':['Cross-trading','Explore cross-game offers'],
+    community:['Community','Talk with members in public channels'],
+    guide:['AI Help','Ask the ROHBLOX Guide how to use the platform'],
+    members:['Member directory','Discover member profiles'],
+    trades:['Trade center','Manage offers and confirmations'],
+    middleman:['Middleman queue','Request or manage trusted assistance'],
+    giveaways:['Giveaways','Join events and claim your result'],
+    notifications:['Notifications','Updates from your ROHBLOX activity'],
+    profile:['My profile','Manage your public member details'],
+    settings:['Settings','Personalize your ROHBLOX workspace'],
+    reports:['Report a concern','Send a private report to the team'],
+    admin:['Administration','Moderation and community management']
+  };
+
+  if (!window.supabase?.createClient) {
+    main.innerHTML='<div class="error-panel"><h2>Supabase library did not load</h2><p>Check your connection and reload this page.</p></div>';
+    return;
+  }
+  const db=window.supabase.createClient(CONFIG.url,CONFIG.key,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+
+  const THEME_PRESETS={
+    slate:{label:'Graphite',accent:'#8fa6bd',accent2:'#6e879d',surface:'#18212b',surface2:'#202d39',glow:'#6d8ba8'},
+    ocean:{label:'Ocean',accent:'#42b8c5',accent2:'#287e9c',surface:'#12232e',surface2:'#183444',glow:'#258da7'},
+    forest:{label:'Forest',accent:'#65b88a',accent2:'#397b62',surface:'#17271f',surface2:'#20372c',glow:'#3e9b6b'},
+    ember:{label:'Ember',accent:'#e49a61',accent2:'#b96b42',surface:'#2a211d',surface2:'#382820',glow:'#c47a4d'},
+    aurora:{label:'Aurora VIP',accent:'#72d9cb',accent2:'#568ee0',surface:'#14252c',surface2:'#1b3440',glow:'#4ca9bb'},
+    rose:{label:'Rose VIP',accent:'#e78eae',accent2:'#b56f98',surface:'#2b2029',surface2:'#3a2938',glow:'#c276a0'},
+    gold:{label:'Gilded VIP',accent:'#e2bd70',accent2:'#a98a4b',surface:'#2a261d',surface2:'#3a3424',glow:'#b99a55'},
+    neon:{label:'Neon VIP',accent:'#a5e65c',accent2:'#53b9a4',surface:'#1c281f',surface2:'#283b2c',glow:'#79bd58'}
+  };
+  function applyTheme(theme){
+    const key=THEME_PRESETS[theme]?theme:'slate',t=THEME_PRESETS[key];
+    document.documentElement.dataset.theme=key;
+    for(const [name,value] of Object.entries({'--accent':t.accent,'--accent-strong':t.accent2,'--panel-theme':t.surface,'--panel-theme-2':t.surface2,'--theme-glow':t.glow}))document.documentElement.style.setProperty(name,value);
+    try{localStorage.setItem('rohblox-theme',key);}catch(_){}
+  }
+  try{const savedTheme=localStorage.getItem('rohblox-theme')||'slate';applyTheme(['aurora','rose','gold','neon'].includes(savedTheme)?'slate':savedTheme);}catch(_){applyTheme('slate');}
+  const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clean = value => String(value??'').trim();
+  const dateText = value => {
+    if(!value)return '—';
+    const d=new Date(value);
+    return Number.isNaN(d.getTime())?'—':d.toLocaleString();
+  };
+  const initials = value => clean(value).split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'R';
+  const safeUrl = value => {
+    try { const u=new URL(value); return ['https:','http:'].includes(u.protocol)?u.href:''; }
+    catch { return ''; }
+  };
+  const safeHttps = value => {
+    const url=safeUrl(value);
+    return url.startsWith('https://')?url:'';
+  };
+  const avatar = (person,cls='') => {
+    const name=person?.display_name||person?.roblox_username||'Member';
+    const automatic=person?.roblox_user_id&&/^\d+$/.test(String(person.roblox_user_id))?`https://www.roblox.com/headshot-thumbnail/image?userId=${encodeURIComponent(person.roblox_user_id)}&width=150&height=150&format=png`:'';
+    const url=safeUrl(person?.avatar_url)||safeUrl(automatic);
+    return url?`<img class="avatar ${cls}" src="${esc(url)}" alt="${esc(name)}" loading="lazy">`
+      :`<span class="avatar ${cls}">${esc(initials(name))}</span>`;
+  };
+  const statusPill = status => `<span class="status-pill status-${esc(status||'open')}">${esc(String(status||'open').replaceAll('_',' '))}</span>`;
+  const roleBadges = (roles=[]) => (roles||[]).slice().sort((a,b)=>(b.position||0)-(a.position||0)).map(r=>{
+    const color=/^#[0-9a-f]{6}$/i.test(r.badge_color||'')?r.badge_color:'#8794b8';
+    const accent=/^#[0-9a-f]{6}$/i.test(r.accent_color||'')?r.accent_color:color;
+    const tertiary=/^#[0-9a-f]{6}$/i.test(r.tertiary_color||'')?r.tertiary_color:accent;
+    const font=['default','mono','display','serif'].includes(r.font_style)?r.font_style:'default';
+    return `<span class="role-badge role-font-${font}" style="--role-color:${color};--role-accent:${accent};--role-third:${tertiary}">${esc(r.name||r.code)}</span>`;
+  }).join('');
+  const empty = (title,body) => `<div class="empty-state"><span class="empty-icon">✧</span><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
+  const errorBox = message => `<div class="error-panel"><strong>Could not load this section</strong><p>${esc(message||'Please try again.')}</p><button class="btn btn-secondary" data-action="retry">Retry</button></div>`;
+  const requireUser = feature => {
+    if(state.user)return true;
+    toast(`Sign in to ${feature}.`,'info');openAuth('signin');return false;
+  };
+  const requireActive = feature => {
+    if(!requireUser(feature))return false;
+    if(['restricted','banned'].includes(state.profile?.account_status)){
+      toast('This account cannot perform that action.','error');return false;
+    }
+    return true;
+  };
+  const withTimeout = (promise,ms=14000) => Promise.race([
+    promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Request timed out. Check your connection and retry.')),ms))
+  ]);
+  const toast = (message,kind='info') => {
+    const el=document.createElement('div');el.className=`toast toast-${kind}`;el.textContent=message;
+    $('#toastRegion').append(el);setTimeout(()=>el.remove(),3800);
+  };
+  const showError = error => {
+    console.error('ROHBLOX:',error);toast(error?.message||'Something went wrong. Please retry.','error');
+  };
+  async function rows(query) {
+    const {data,error}=await withTimeout(query);
+    if(error)throw error;
+    return data||[];
+  }
+  // Read large tables in deterministic PostgREST range batches instead of silently
+  // truncating the catalogue at an arbitrary .limit(). Every batch is independently
+  // bounded and errors are surfaced rather than returning a partial catalogue.
+  async function pagedRows(queryFactory,pageSize=500) {
+    const collected=[];
+    for(let offset=0;;offset+=pageSize){
+      const batch=await rows(queryFactory().range(offset,offset+pageSize-1));
+      collected.push(...batch);
+      if(batch.length<pageSize)break;
+    }
+    return collected;
+  }
+  async function safeCount(table,filter) {
+    let q=db.from(table).select('id',{count:'exact',head:true});
+    if(filter)q=filter(q);
+    const {count,error}=await withTimeout(q);
+    return error?'—':(count||0).toLocaleString();
+  }
+  async function fetchPeople(ids) {
+    const list=[...new Set((ids||[]).filter(Boolean))];
+    if(!list.length)return new Map();
+    const data=await rows(db.from('rb_public_profiles').select('id,display_name,roblox_username,avatar_url,banner_url,account_status,created_at,bio,show_avatar,show_banner,show_roblox_username,show_bio,show_member_since,show_trade_count,show_listings,show_reviews,allow_member_contact,profile_visibility').in('id',list));
+    const map=new Map(data.map(p=>[p.id,{...p,roles:[],avatar_url:p.show_avatar===false?null:p.avatar_url,roblox_username:p.show_roblox_username===false?null:p.roblox_username,bio:p.show_bio===false?null:p.bio}]));
+    // Ordinary member identity is sourced only from the safe public profile view.
+    // Do not fall back to the staff-only directory for general profile rendering.
+    try {
+      const roleRows=await rows(db.from('rb_user_roles').select('user_id,rb_roles(code,name,position,badge_color,accent_color,tertiary_color,font_style)').in('user_id',list));
+      roleRows.forEach(row=>{const person=map.get(row.user_id);if(person&&row.rb_roles)person.roles.push(row.rb_roles);});
+    } catch(error) { console.warn('Role badges are unavailable until the expansion migration is applied.',error.message); }
+    return map;
+  }
+  async function loadProfile() {
+    if(!state.user){state.profile=null;return;}
+    let {data,error}=await db.from('profiles').select('*').eq('id',state.user.id).maybeSingle();
+    if(error)throw error;
+    if(!data){
+      const name=state.user.user_metadata?.display_name||state.user.email?.split('@')[0]||'New Member';
+      const ins=await db.from('profiles').insert({id:state.user.id,display_name:String(name).slice(0,32)});
+      if(ins.error)throw ins.error;
+      ({data,error}=await db.from('profiles').select('*').eq('id',state.user.id).single());
+      if(error)throw error;
+    }
+    state.profile=data;
+    if(data.account_status==='banned'){
+      await db.auth.signOut();state.profile=null;state.user=null;state.session=null;
+      throw new Error('This account is banned from ROHBLOX. Contact support if this is a mistake.');
+    }
+  }
+  async function syncMyRoles() {
+    state.roles=[];state.canManageRoles=false;state.canManageCatalog=false;state.canManageMiddlemen=false;state.canManageGiveaways=false;state.canManageModeration=false;
+    if(state.user){
+      try {
+        const roleRows=await rows(db.from('rb_user_roles').select('rb_roles(code,name,position,badge_color,accent_color,tertiary_color,font_style,permissions)').eq('user_id',state.user.id));
+        state.roles=roleRows.map(x=>x.rb_roles).filter(Boolean);
+      } catch(error) { console.warn('Role catalog not available:',error.message); }
+    }
+    const permissions=state.roles.flatMap(r=>Array.isArray(r.permissions)?r.permissions:[]);
+    state.canManageRoles=state.isAdmin||permissions.includes('manage_roles');
+    state.canManageCatalog=state.isAdmin||permissions.includes('manage_catalog');
+    state.canManageMiddlemen=state.isAdmin||permissions.includes('manage_middlemen');
+    state.canManageGiveaways=state.isAdmin||permissions.includes('manage_giveaways');
+    state.canManageModeration=state.isAdmin||permissions.includes('manage_moderation');
+    $('#roleNav').hidden=!state.canManageRoles;
+    $('#moderationNav').hidden=!state.canManageModeration;
+  }
+  async function syncAdmin() {
+    state.isAdmin=false;
+    if(state.user){
+      const {data,error}=await db.from('rohblox_admins').select('user_id').eq('user_id',state.user.id).maybeSingle();
+      if(!error&&data?.user_id===state.user.id)state.isAdmin=true;
+      else if(error)console.warn('Admin role check:',error.message);
+    }
+    $('#adminNav').hidden=!state.isAdmin;
+    await syncMyRoles();
+  }
+  async function syncMiddleman() {
+    state.isMM=false;
+    if(state.user){
+      const {data,error}=await db.from('middleman_profiles').select('user_id,status').eq('user_id',state.user.id).maybeSingle();
+      state.isMM=!error&&data?.status==='approved';
+    }
+  }
+  async function syncUnread() {
+    if(!state.user){state.unread=0;paintHeader();return;}
+    const {count,error}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',state.user.id).is('read_at',null);
+    state.unread=error?0:(count||0);paintHeader();
+  }
+  function paintHeader() {
+    const button=$('#authButton'),pop=$('#accountPopover');
+    if(state.user){
+      button.textContent=state.profile?.display_name||state.user.email?.split('@')[0]||'Account';
+      button.classList.add('is-account');
+      const p=state.profile||{display_name:state.user.email};
+      const url=safeUrl(p.avatar_url);
+      $('#accountAvatar').outerHTML=url?`<img id="accountAvatar" class="avatar avatar-small" src="${esc(url)}" alt="Member">`
+        :`<span id="accountAvatar" class="avatar avatar-small">${esc(initials(p.display_name||state.user.email))}</span>`;
+      $('#accountName').textContent=state.profile?.display_name||'Member';
+      $('#accountEmail').textContent=state.user.email||'';
+    } else {
+      button.textContent='Sign in';button.classList.remove('is-account');pop.hidden=true;
+    }
+    $('#navUnread').textContent=state.unread>99?'99+':String(state.unread);
+    $('#navUnread').hidden=state.unread<1;$('#topUnread').hidden=state.unread<1;
+  }
+  function navigate(page) {
+    if(!pageInfo[page])page='home';
+    if(page==='admin'&&!state.isAdmin)page='home';
+    if(page==='roles'&&!state.canManageRoles)page='home';
+    if(page==='moderation'&&!state.canManageModeration)page='home';
+    if(['trades','middleman','notifications','profile','reports','roles','moderation'].includes(page)&&!state.user){
+      openAuth('signin');toast('Sign in to access that section.','info');return;
+    }
+    state.page=page;state.openTradeId=null;
+    history.replaceState(null,'',`#${page}`);
+    $('#pageTitle').textContent=pageInfo[page][0];
+    $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+    $('#sidebar').classList.remove('is-open');$('#mobileScrim').classList.remove('is-visible');
+    $('#accountPopover').hidden=true;
+    if(page!=='community'&&state.communityRealtimeChannel){db.removeChannel(state.communityRealtimeChannel);state.communityRealtimeChannel=null;}
+    renderPage();trackPresence();
+  }
+  async function renderPage() {
+    main.innerHTML='<div class="loading-screen"><span class="spinner"></span><p>Loading workspace…</p></div>';
+    try {
+      if(state.page==='admin'){await syncAdmin();if(!state.isAdmin){navigate('home');return;}}
+      const renderers={
+        home:renderHome,values:renderValues,calculator:renderCalculator,roles:renderRoles,moderation:renderModeration,marketplace:renderMarketplace,
+        'cross-trading':renderCrossTrading,community:renderCommunity,guide:renderGuide,
+        members:renderMembers,trades:renderTrades,middleman:renderMiddleman,
+        giveaways:renderGiveaways,notifications:renderNotifications,
+        profile:renderProfile,settings:renderSettings,reports:renderReports,admin:renderAdmin
+      };
+      await (renderers[state.page]||renderHome)();
+    } catch(error) {main.innerHTML=errorBox(error.message);}
+  }
+
+  function pageIntro(kicker,title,description,action='') {
+    return `<section class="section-intro"><div><div class="eyebrow">${esc(kicker)}</div><h2>${esc(title)}</h2><p>${esc(description)}</p></div>${action}</section>`;
+  }
+  function stat(icon,label,value,foot) {
+    return `<article class="stat-card"><span class="stat-icon">${icon}</span><div><small>${esc(label)}</small><strong>${esc(value)}</strong><em>${esc(foot)}</em></div></article>`;
+  }
+  async function renderHome() {
+    const [v,l,c,t,x,g]=await Promise.all([
+      safeCount('item_values',q=>q.eq('is_active',true)),
+      safeCount('listings',q=>q.eq('status','active')),
+      safeCount('community_messages'),
+      state.user?safeCount('trades',q=>q.or(`initiator_id.eq.${state.user.id},recipient_id.eq.${state.user.id}`)):Promise.resolve('—'),
+      safeCount('cross_trade_posts',q=>q.eq('status','open')),
+      safeCount('giveaways',q=>q.eq('status','open'))
+    ]);
+    const name=state.profile?.display_name||'trader';
+    main.innerHTML=`
+      <section class="hero-row">
+        <div class="hero-copy"><div class="hero-kicker"><span class="live-chip"><i></i> COMMUNITY HUB</span><span>TRADE SMARTER. KNOW YOUR VALUES.</span></div>
+          <h2>${state.user?`Welcome back, ${esc(name)}.`:'Your trading community, <em>in one place.</em>'}</h2>
+          <p>Explore community value references, member listings, cross-game offers and trade records with a clearer workspace.</p>
+          <div class="button-row"><button class="btn btn-primary" data-page="marketplace">Explore marketplace <span>↗</span></button><button class="btn btn-soft" data-page="values">Browse values</button></div>
+        </div>
+        <div class="hero-visual"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-gem">R</div><span class="float-tag tag-top">VALUE TRACKER</span><span class="float-tag tag-bottom">COMMUNITY EXCHANGE</span></div>
+      </section>
+      <section class="stats-grid">
+        ${stat('◇','Value records',v,'Active community references')}
+        ${stat('▦','Marketplace listings',l,'Member-posted offers')}
+        ${stat('⇄','Cross-trade posts',x,'Open exchange requests')}
+        ${stat('✦','Open giveaways',g,'Community events')}
+      </section>
+      <section class="home-grid">
+        <article class="panel feature-panel feature-purple"><div class="feature-icon">⌕</div><div class="eyebrow">DISCOVER</div><h3>Find your next item</h3><p>Search the community value list and browse active marketplace posts.</p><button class="text-link" data-page="values">Open value list ↗</button></article>
+        <article class="panel feature-panel feature-cyan"><div class="feature-icon">▥</div><div class="eyebrow">COMPARE</div><h3>Trade calculator</h3><p>Compare both sides using the current community value records.</p><button class="text-link" data-page="calculator">Open calculator ↗</button></article>
+        <article class="panel feature-panel feature-orange"><div class="feature-icon">◈</div><div class="eyebrow">GET SUPPORT</div><h3>Middleman requests</h3><p>Submit a request and track whether an approved helper has accepted it.</p><button class="text-link" data-page="middleman">View queue ↗</button></article>
+      </section>
+      <section class="safety-banner"><b>Safety first</b><span>ROHBLOX records community information; it does not verify ownership, hold virtual items or guarantee a successful exchange. Never share account credentials.</span></section>`;
+  }
+
+  async function loadTradingCatalog() {
+    const [games,items]=await Promise.all([
+      pagedRows(()=>db.from('rb_games').select('id,name,icon_url').eq('is_active',true).order('name').order('id')).catch(()=>[]),
+      pagedRows(()=>db.from('item_values').select('id,game,item_name,value,value_unit,image_url').eq('is_active',true).order('game').order('item_name').order('id')).catch(()=>[])
+    ]);
+    state.catalogGames=games;
+    state.catalogItems=items;
+    return {games,items};
+  }
+  function gameSelect(name, selected='') {
+    const known=state.catalogGames.some(g=>g.name===selected);
+    const legacy=selected&&!known?`<option value="${esc(selected)}" selected>${esc(selected)} (existing / archived)</option>`:'';
+    const options=state.catalogGames.map(g=>`<option value="${esc(g.name)}" ${selected===g.name?'selected':''}>${esc(g.name)}</option>`).join('');
+    return `<select name="${esc(name)}" class="catalog-game-select" required><option value="">Choose a game…</option>${legacy}${options}<option value="__custom__">＋ Other / not listed</option></select><input class="catalog-custom-game" name="${esc(name)}_custom" maxlength="80" placeholder="Type an unlisted game" hidden>`;
+  }
+  function itemPicker(name, gameName='', current='', gameField='game') {
+    const id=`catalog-select-${++catalogPickerCounter}`;
+    const multi=['offering_items','wanted_items','offering','requesting'].includes(name);
+    const opts=state.catalogItems.filter(x=>!gameName||x.game===gameName).map(x=>`<option value="${esc(x.item_name)}">${esc(x.item_name)} · ${esc(x.value)} ${esc(x.value_unit||'')}</option>`).join('');
+    return multi?`<input name="${esc(name)}" data-catalog-item-picker data-catalog-game-field="${esc(gameField)}" data-catalog-multi="true" maxlength="1000" placeholder="Select items below or type item names" value="${esc(current)}" required><select id="${id}" class="catalog-item-select" data-catalog-select-for="${esc(name)}" data-catalog-game-field="${esc(gameField)}"><option value="">＋ Add an item from this game…</option>${opts}</select><div class="catalog-picked-items" data-picked-for="${esc(name)}"></div><small class="form-hint">Choose items one at a time; selected items appear as removable chips.</small>`:`<input name="${esc(name)}" data-catalog-item-picker data-catalog-game-field="${esc(gameField)}" list="${id}-options" maxlength="140" placeholder="Search or type an item title" value="${esc(current)}" required><datalist id="${id}-options">${opts}</datalist><small class="form-hint">Start typing to find catalogue items, or enter a custom title.</small>`;
+  }
+  function bindCatalogPickers(root=document) {
+    root.querySelectorAll('.catalog-game-select').forEach(sel=>{
+      const form=sel.closest('form');
+      const custom=form?.querySelector(`[name="${CSS.escape(sel.name)}_custom"]`);
+      const update=()=>{
+        if(custom)custom.hidden=sel.value!=='__custom__';
+        const game=sel.value==='__custom__'?(custom?.value||''):sel.value;
+        const changed=sel.dataset.lastGame!==undefined&&sel.dataset.lastGame!==game;
+        if(!form)return;
+        form.querySelectorAll('[data-catalog-item-picker]').forEach(input=>{
+          if(input.dataset.catalogGameField!==sel.name)return;
+          const matches=state.catalogItems.filter(x=>!game||x.game===game);
+          if(changed&&input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}
+          const picker=form.querySelector(`[data-catalog-select-for="${CSS.escape(input.name)}"]`);
+          if(picker){const previous=picker.value;picker.innerHTML='<option value="">＋ Add an item from this game…</option>'+matches.map(x=>`<option value="${esc(x.item_name)}">${esc(x.item_name)} · ${esc(x.value)} ${esc(x.value_unit||'')}</option>`).join('');if([...picker.options].some(o=>o.value===previous))picker.value=previous;}
+          const listId=input.getAttribute('list');
+          const datalist=listId?form.querySelector(`#${CSS.escape(listId)}`):null;
+          if(datalist)datalist.innerHTML=matches.map(x=>`<option value="${esc(x.item_name)}">${esc(x.game)} · ${esc(x.value)} ${esc(x.value_unit||'')}</option>`).join('');
+        });
+        sel.dataset.lastGame=game;
+      };
+      sel.addEventListener('change',update);
+      custom?.addEventListener('input',update);
+      update();
+    });
+    root.querySelectorAll('[data-catalog-select-for]').forEach(picker=>{
+      if(picker.dataset.bound==='true')return;picker.dataset.bound='true';
+      picker.addEventListener('change',()=>{
+        const form=picker.closest('form'),field=picker.dataset.catalogSelectFor;
+        const input=form?.querySelector(`[name="${CSS.escape(field)}"]`),value=picker.value;
+        if(!input||!value)return;
+        if(input.dataset.catalogMulti==='true'){
+          const values=input.value.split(',').map(x=>x.trim()).filter(Boolean);
+          values.push(value);
+          input.value=values.join(', ');
+        } else input.value=value;
+        picker.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));input.focus();
+      });
+    });
+    root.querySelectorAll('[data-catalog-item-picker]').forEach(input=>{
+      if(input.dataset.trayBound==='true')return;input.dataset.trayBound='true';
+      const tray=input.closest('label')?.querySelector(`[data-picked-for="${CSS.escape(input.name)}"]`)||input.parentElement?.querySelector(`[data-picked-for="${CSS.escape(input.name)}"]`);
+      const paint=()=>{
+        if(!tray)return;
+        const values=input.value.split(',').map(x=>x.trim()).filter(Boolean);
+        tray.innerHTML=values.map((value,index)=>`<button type="button" class="catalog-picked-chip" data-picked-remove="${index}" aria-label="Remove ${esc(value)}">${esc(value)} <b>×</b></button>`).join('');
+      };
+      input.addEventListener('input',paint);paint();
+      tray?.addEventListener('click',event=>{
+        const button=event.target.closest('[data-picked-remove]');if(!button)return;
+        const values=input.value.split(',').map(x=>x.trim()).filter(Boolean);values.splice(Number(button.dataset.pickedRemove),1);input.value=values.join(', ');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+    });
+  }
+
+  function selectedGame(form, field) {
+    const select=form.querySelector(`[name="${CSS.escape(field)}"]`);
+    if(!select)return clean(new FormData(form).get(field));
+    return select.value==='__custom__'?clean(new FormData(form).get(field+'_custom')):clean(select.value);
+  }
+  async function renderSettings(){
+    let vip=false,expires=null;
+    if(state.user){
+      try{const {data,error}=await db.from('rb_vip_entitlements').select('status,expires_at').eq('user_id',state.user.id).eq('status','active').order('created_at',{ascending:false}).limit(1).maybeSingle();if(!error&&data&&(!data.expires_at||new Date(data.expires_at)>new Date())){vip=true;expires=data.expires_at;}}catch(_){}
+    }
+    state.isVip=vip;
+    let storedTheme='slate';try{storedTheme=localStorage.getItem('rohblox-theme')||'slate';}catch(_){}
+    if(vip&&['aurora','rose','gold','neon'].includes(storedTheme))applyTheme(storedTheme);
+    if(vip){let custom='';try{custom=localStorage.getItem('rohblox-custom-accent')||'';}catch(_){}if(/^#[0-9a-f]{6}$/i.test(custom)){document.documentElement.style.setProperty('--accent',custom);document.documentElement.style.setProperty('--purple',custom);document.documentElement.style.setProperty('--cyan',custom);}}
+    if(!vip&&['aurora','rose','gold','neon'].includes(storedTheme)){applyTheme('slate');try{localStorage.removeItem('rohblox-custom-accent');}catch(_){}}
+    const current=document.documentElement.dataset.theme||'slate';
+    const cards=Object.entries(THEME_PRESETS).map(([key,t])=>{
+      const locked=['aurora','rose','gold','neon'].includes(key)&&!vip;
+      return `<button type="button" class="theme-choice ${current===key?'is-selected':''} ${locked?'is-locked':''}" data-theme-choice="${key}" ${locked?'aria-disabled="true"':''}><span class="theme-swatch" style="--swatch-a:${t.accent};--swatch-b:${t.accent2};--swatch-c:${t.surface}"><i></i><i></i><i></i></span><span><b>${esc(t.label)}</b><small>${locked?'VIP palette':'Available'}</small></span><span class="theme-choice-mark">${current===key?'✓':locked?'VIP':'○'}</span></button>`;
+    }).join('');
+    main.innerHTML=pageIntro('WORKSPACE PREFERENCES','Settings & themes','Choose a calmer workspace color, manage your appearance and review membership options.')+
+      `<section class="settings-layout"><article class="panel settings-panel"><div class="settings-panel-head"><div><div class="eyebrow">APPEARANCE</div><h3>Make the workspace yours</h3><p class="muted">Your theme is saved on this device. Changing it does not affect other members.</p></div><span class="settings-current">${esc(THEME_PRESETS[current]?.label||'Graphite')}</span></div><div class="theme-grid">${cards}</div>${vip?`<label class="vip-custom-color">Custom accent color<input type="color" id="customAccent" value="${esc(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#8fa6bd')}"><small>Custom accent applies to this browser only.</small></label>`:''}<div class="settings-note"><b>Color access</b><p>Everyone can choose from four preset palettes. VIP palettes and custom accent colors are reserved for verified VIP members.</p></div></article>
+      <article class="panel settings-panel vip-panel"><div class="vip-panel-top"><div><div class="eyebrow">ROHBLOX MEMBERSHIP</div><h3>VIP</h3><p class="muted">Extra profile cosmetics and expanded theme choices. VIP does not grant trading, moderation or staff permissions.</p></div><span class="vip-mark">VIP</span></div>${vip?`<div class="vip-status"><b>VIP is active</b><span>${expires?`Renews / expires ${esc(dateText(expires))}`:'No expiry recorded'}</span></div>`:`<div class="vip-status vip-pending"><b>VIP checkout is not connected yet</b><span>No payment will be taken from this page.</span></div>`}<div class="vip-benefits"><span>✓ Premium color palettes</span><span>✓ Custom accent color</span><span>✓ Profile cosmetics</span><span>— No gameplay or staff advantage</span></div><div class="vip-checkout-note"><b>Purchase methods</b><p>Robux Game Pass ownership must be verified by a Roblox experience/server. Real-money membership requires a supported payment provider and a verified server webhook. Neither checkout is configured yet, so no fake purchase button is shown.</p></div></article></section>`;
+    $('#customAccent')?.addEventListener('input',e=>{const color=e.target.value;document.documentElement.style.setProperty('--accent',color);document.documentElement.style.setProperty('--purple',color);document.documentElement.style.setProperty('--cyan',color);try{localStorage.setItem('rohblox-custom-accent',color);}catch(_){}});
+  }
+
+  async function renderValues() {
+    const data=await pagedRows(()=>db.from('item_values').select('*').eq('is_active',true).order('game').order('item_name').order('id'));
+    let games=[],allGames=[];
+    try { allGames=await pagedRows(()=>db.from('rb_games').select('id,name,slug,description,icon_url,is_active').order('name').order('id')); games=allGames.filter(g=>g.is_active); } catch(_) {}
+    if(!games.length)games=[...new Set(data.map(x=>x.game).filter(Boolean))].map(name=>({name,is_active:true}));
+    state.catalogGames=games;
+    state.catalogItems=data;
+    const categories=[...new Set(data.map(x=>x.category||'General'))].sort();
+    const demands=[...new Set(data.map(x=>x.demand).filter(Boolean))].sort();
+    const trends=[...new Set(data.map(x=>x.trend).filter(Boolean))].sort();
+    const stabilityLevels=[...new Set(data.map(x=>x.stability||x.trend||'Stable').filter(Boolean))].sort();
+    let recentChanges=[];try{recentChanges=await rows(db.from('rb_item_value_history').select('game,item_name,old_value,new_value,changed_at').order('changed_at',{ascending:false}).limit(8));}catch(_){}
+    let saved=new Set();
+    if(state.user){try{const rowsSaved=await rows(db.from('rb_wishlists').select('item_value_id').eq('user_id',state.user.id));saved=new Set(rowsSaved.map(x=>x.item_value_id));}catch(_) {}}
+    let editing=data.find(x=>x.id===state.editingValueId)||null;
+    if(state.editingValueId&&!editing){
+      const {data:record,error}=await db.from('item_values').select('*').eq('id',state.editingValueId).maybeSingle();
+      if(error)throw error;
+      editing=record||null;
+      if(editing)data.unshift(editing);
+    }
+    const gameOptions=(editing?.game&&!games.some(g=>g.name===editing.game)?`<option value="${esc(editing.game)}" selected>${esc(editing.game)} (existing / archived)</option>`:'')+games.map(g=>`<option value="${esc(g.name)}" ${editing?.game===g.name?'selected':''}>${esc(g.name)}</option>`).join('');
+    const gameCounts=new Map();data.forEach(item=>gameCounts.set(item.game,(gameCounts.get(item.game)||0)+1));
+    const tab=state.catalogTab||'games';
+    let valueView='cards';
+    const editorForm=state.canManageCatalog?`<form class="catalog-tool catalog-form-wide value-editor-form" data-form="value-add" ${editing?`data-id="${esc(editing.id)}"`:''}>
+      <div class="value-editor-heading"><div><div class="eyebrow">${editing?'EDIT RECORD':'NEW RECORD'}</div><h4>${editing?'Update item details':'Add an item to the list'}</h4><p class="muted">${editing?'Changes are saved to this exact item record.':'Create a new item reference for one of your games.'}</p></div>${editing?'<button class="btn btn-ghost btn-small" type="button" data-cancel-value-edit>Cancel edit</button>':''}</div>
+      <div class="form-grid">
+        <label>Game<select name="game" required><option value="">Choose a game…</option>${gameOptions}</select></label>
+        <label>Item name<input name="item_name" required maxlength="140" value="${esc(editing?.item_name||'')}" placeholder="Item name"></label>
+        <label>Base value<input name="value" type="number" min="0" step="0.01" required value="${editing?esc(editing.value):''}" placeholder="0"></label>
+        <label>Minimum range<input name="value_min" type="number" min="0" step="0.01" value="${editing?.value_min??''}" placeholder="Optional low estimate"></label>
+        <label>Maximum range<input name="value_max" type="number" min="0" step="0.01" value="${editing?.value_max??''}" placeholder="Optional high estimate"></label>
+        <label>Value unit<input name="value_unit" maxlength="40" value="${esc(editing?.value_unit||'')}" placeholder="Optional unit"></label>
+        <label>Category<input name="category" maxlength="60" value="${esc(editing?.category||'General')}"></label>
+        <label>Rarity / tier<input name="rarity" maxlength="60" value="${esc(editing?.rarity||'')}" placeholder="Optional"></label>
+        <label>Demand<input name="demand" maxlength="40" value="${esc(editing?.demand||'')}" placeholder="Optional"></label>
+        <label>Trend<input name="trend" maxlength="40" value="${esc(editing?.trend||'')}" placeholder="e.g. Stable, Rising"></label>
+        <label>Stability<input name="stability" maxlength="40" value="${esc(editing?.stability||'')}" placeholder="Optional"></label>
+        <label>Item image URL<input name="image_url" type="url" maxlength="500" value="${esc(editing?.image_url||'')}" placeholder="https://…"></label>
+        <label>Source name<input name="source_name" maxlength="100" value="${esc(editing?.source_name||'')}" placeholder="Where the value came from"></label>
+        <label>Source URL<input name="source_url" type="url" maxlength="500" value="${esc(editing?.source_url||'')}" placeholder="https://…"></label>
+      </div>
+      <div class="button-row"><button class="btn btn-primary" type="submit">${editing?'Save changes':'Add item'}</button></div>
+    </form>`:'';
+    const catalogWorkspace=tab==='games'?`<div class="catalog-workspace">
+      <div class="catalog-game-grid">${games.map(g=>`<article class="catalog-game-card"><span class="catalog-game-icon">${g.icon_url&&safeHttps(g.icon_url)?`<img src="${esc(safeHttps(g.icon_url))}" alt="">`:'◇'}</span><div class="catalog-game-info"><b>${esc(g.name)}</b><small>${gameCounts.get(g.name)||0} value records</small></div><button type="button" class="btn btn-small btn-danger" data-game-archive="${esc(g.id)}" data-game-name="${esc(g.name)}" data-active="false">Archive</button></article>`).join('')||empty('No active games','Add your first game using the form.')}</div>
+      ${allGames.some(g=>!g.is_active)?`<div class="archived-games"><div class="eyebrow">ARCHIVED GAMES</div>${allGames.filter(g=>!g.is_active).map(g=>`<div class="catalog-game-card"><div class="catalog-game-info"><b>${esc(g.name)}</b><small>Archived · existing records preserved</small></div><button type="button" class="btn btn-small btn-soft" data-game-archive="${esc(g.id)}" data-game-name="${esc(g.name)}" data-active="true">Restore</button></div>`).join('')}</div>`:''}
+      <form class="catalog-tool catalog-form-narrow" data-form="game-add"><h4>＋ Create a game</h4><label>Game name<input name="game_name" required maxlength="80" placeholder="Game name"></label><label>Description<input name="game_description" maxlength="500" placeholder="Optional game note"></label><label>Icon URL<input name="game_icon" type="url" maxlength="500" placeholder="https://… (optional)"></label><button class="btn btn-secondary">Save game</button></form>
+    </div>`:tab==='items'?`<div class="catalog-workspace catalog-workspace-single">${editorForm}</div>`:`<div class="catalog-workspace"><form class="catalog-tool catalog-form-wide" data-form="value-import"><h4>⇧ Bulk import values</h4><p class="muted">Upload a CSV file or paste CSV text. Required columns: <b>game</b>, <b>item_name</b>, and <b>value</b>. Maximum 1,500 rows per batch.</p><label>Choose CSV file<input type="file" name="csv_file" accept=".csv,text/csv"></label><label>Or paste CSV<textarea name="csv_data" rows="7" placeholder="game,item_name,value,value_min,value_max,rarity,demand,image_url,value_unit,source_name,source_url,trend,stability,category"></textarea></label><div class="button-row"><button class="btn btn-primary">Import CSV</button><button class="btn btn-ghost" type="button" id="downloadCsvTemplate">Download CSV template</button></div></form></div>`;
+    const manager=state.canManageCatalog?`<section class="panel catalog-manager">
+      <div class="catalog-manager-head"><div><div class="eyebrow">VALUE LIST TOOLS</div><h3>Manage the catalogue</h3><p>Add games, edit individual records, or import a spreadsheet.</p></div><span class="soft-tag">Editor access</span></div>
+      <div class="catalog-tabs" role="tablist" aria-label="Catalogue tools"><button type="button" data-catalog-tab="games" class="${tab==='games'?'active':''}" aria-selected="${tab==='games'}">Games</button><button type="button" data-catalog-tab="items" class="${tab==='items'?'active':''}" aria-selected="${tab==='items'}">Items & values</button><button type="button" data-catalog-tab="import" class="${tab==='import'?'active':''}" aria-selected="${tab==='import'}">Bulk import</button></div>
+      ${catalogWorkspace}
+    </section>`:'';
+    main.innerHTML=pageIntro('COMMUNITY VALUE DATABASE','Value list','Browse item references by game, category and demand. Values are community estimates, not guarantees.')+manager+`
+      <section class="values-board panel">
+        <div class="values-board-head"><div><div class="eyebrow">BROWSE ITEMS</div><h3>Explore the value list</h3><p class="muted">${data.length.toLocaleString()} active records across ${games.length.toLocaleString()} games</p></div><div class="values-view-toggle"><button type="button" class="active" data-value-view="cards">Cards</button><button type="button" data-value-view="list">List</button></div></div>
+        <div class="values-guide-note"><b>Before you trade</b><span>Values are reference points. Demand, timing and personal preference matter more than a single number. Always confirm the game and item variant.</span></div>
+        <div class="values-toolbar"><label class="value-search"><span>⌕</span><input id="valueSearch" type="search" placeholder="Search for an item…" aria-label="Search items"></label><select id="valueGame" aria-label="Filter by game"><option value="">All games</option>${games.map(g=>`<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('')}</select><select id="valueCategory" aria-label="Filter by category"><option value="">All categories</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><select id="valueDemand" aria-label="Filter by demand"><option value="">All demand</option>${demands.map(d=>`<option value="${esc(d)}">${esc(d)} demand</option>`).join('')}</select><select id="valueTrend" aria-label="Filter by trend"><option value="">All trends</option>${trends.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select><select id="valueStability" aria-label="Filter by stability"><option value="">All stability</option>${stabilityLevels.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select><select id="valueSort" aria-label="Sort items"><option value="name">Name A–Z</option><option value="high">Highest value</option><option value="low">Lowest value</option><option value="updated">Recently updated</option><option value="range-high">Highest range ceiling</option><option value="range-low">Lowest range floor</option></select></div>
+        <div class="value-card-grid" id="valueRows"></div><p class="muted small values-count" id="valueCount"></p><div class="value-pagination" id="valuePagination"></div>
+      </section>
+      <section class="panel value-history-panel"><div class="panel-head"><h3>Recent value changes</h3><span class="soft-tag">Latest updates</span></div>${recentChanges.map(x=>`<div class="member-post-row"><b>${esc(x.item_name)}</b><span>${esc(x.game)}</span><span>${esc(x.old_value)} → ${esc(x.new_value)}</span><small>${esc(dateText(x.changed_at))}</small></div>`).join('')||'<p class="muted">Value changes will appear here when an editor updates an item.</p>'}</section>`;
+    function paint(){
+      const term=clean($('#valueSearch').value).toLowerCase(),game=$('#valueGame').value,cat=$('#valueCategory').value,demand=$('#valueDemand').value,trend=$('#valueTrend').value,stability=$('#valueStability').value,sort=$('#valueSort').value;
+      let filtered=data.filter(x=>(!game||x.game===game)&&(!cat||(x.category||'General')===cat)&&(!demand||x.demand===demand)&&(!trend||x.trend===trend)&&(!stability||(x.stability||x.trend||'Stable')===stability)&&(`${x.item_name} ${x.game} ${x.rarity||''} ${x.demand||''} ${x.trend||''} ${x.stability||''}`).toLowerCase().includes(term));
+      if(sort==='high')filtered.sort((a,b)=>Number(b.value)-Number(a.value));
+      if(sort==='low')filtered.sort((a,b)=>Number(a.value)-Number(b.value));
+      if(sort==='updated')filtered.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
+      if(sort==='name')filtered.sort((a,b)=>String(a.item_name).localeCompare(String(b.item_name)));
+      if(sort==='range-high')filtered.sort((a,b)=>Number(b.value_max??b.value)-Number(a.value_max??a.value));
+      if(sort==='range-low')filtered.sort((a,b)=>Number(a.value_min??a.value)-Number(b.value_min??b.value));
+      const pageSize=36,totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));state.valuePage=Math.min(Math.max(1,state.valuePage||1),totalPages);
+      const start=(state.valuePage-1)*pageSize,visible=filtered.slice(start,start+pageSize);
+      $('#valueRows').classList.toggle('list-mode',valueView==='list');
+      $('#valueRows').innerHTML=visible.map(x=>{
+        const image=x.image_url&&safeHttps(x.image_url)?`<img src="${esc(safeHttps(x.image_url))}" alt="${esc(x.item_name)}" loading="lazy">`:`<span class="value-image-placeholder">◇</span>`;
+        const trend=x.trend?`<span class="value-trend">${esc(x.trend)}</span>`:'';
+        const demand=x.demand?`<span class="value-demand">${esc(x.demand)} demand</span>`:'';
+        const source=x.source_url&&safeHttps(x.source_url)?`<a class="value-source" href="${esc(safeHttps(x.source_url))}" target="_blank" rel="noopener">Source ↗</a>`:'';
+        const edit=state.canManageCatalog?`<button class="btn btn-ghost btn-small" type="button" data-edit-value="${esc(x.id)}">Edit</button>`:'';
+        const save=state.user?`<button class="save-item ${saved.has(x.id)?'is-saved':''}" data-save-item="${esc(x.id)}" aria-label="${saved.has(x.id)?'Remove from wishlist':'Save item'}">${saved.has(x.id)?'♥':'♡'}</button>`:'';
+        const stability=x.stability||x.trend||'Stable';
+        const stabilityClass=/very stable|excellent|high stability/i.test(stability)?'excellent':/stable|underpaid|rising|up/i.test(stability)?'positive':/volatile|very unstable|crashing/i.test(stability)?'critical':/unstable|overpaid|fall|down/i.test(stability)?'negative':'neutral';
+        const change=x.change_in_value??x.value_change??null;
+        const range=(x.value_min!=null||x.value_max!=null)?`${x.value_min==null?'—':Number(x.value_min).toLocaleString()} – ${x.value_max==null?'—':Number(x.value_max).toLocaleString()}`:'Not set';
+        return `<article class="value-card"><div class="value-card-media">${image}</div><div class="value-card-body"><div class="value-card-title"><div><h4>${esc(x.item_name)}</h4><p>${esc(x.game)} · ${esc(x.category||'General')}</p></div>${save}</div><div class="value-card-detail"><span>Value <b>${Number(x.value||0).toLocaleString()} ${esc(x.value_unit||'')}</b></span><span>Range <b>${range}</b></span><span>Stability <b class="stability-${stabilityClass}">${esc(stability)}</b></span><span>Demand <b>${esc(x.demand||'N/A')}</b> · Rarity <b>${esc(x.rarity||'N/A')}</b></span>${change!==null?`<span>Change <b>${Number(change)>0?'+':''}${esc(change)}</b></span>`:''}</div><div class="value-card-actions">${source}${edit}</div></div></article>`;
+      }).join('')||empty('No items found','Try another search or clear one of the filters.');
+      $('#valueCount').textContent=`Showing ${filtered.length?start+1:0}–${start+visible.length} of ${filtered.length.toLocaleString()} matching items · Page ${state.valuePage} of ${totalPages}`;
+      const pager=$('#valuePagination');
+      const pageButtons=[...new Set([1,totalPages,...Array.from({length:5},(_,i)=>state.valuePage-2+i).filter(n=>n>=1&&n<=totalPages)])].sort((a,b)=>a-b);
+      pager.innerHTML=`<button type="button" class="btn btn-ghost btn-small" data-value-page="${Math.max(1,state.valuePage-1)}" ${state.valuePage===1?'disabled':''}>← Previous</button>${pageButtons.map((n,i)=>`${i&&n-pageButtons[i-1]>1?'<span class="pager-ellipsis">…</span>':''}<button type="button" class="btn ${n===state.valuePage?'btn-primary':'btn-ghost'} btn-small" data-value-page="${n}" aria-current="${n===state.valuePage?'page':'false'}">${n}</button>`).join('')}<button type="button" class="btn btn-ghost btn-small" data-value-page="${Math.min(totalPages,state.valuePage+1)}" ${state.valuePage===totalPages?'disabled':''}>Next →</button>`;
+      pager.querySelectorAll('[data-value-page]').forEach(button=>button.addEventListener('click',()=>{state.valuePage=Number(button.dataset.valuePage);paint();}));
+    }
+    ['valueSearch','valueGame','valueCategory','valueDemand','valueTrend','valueStability','valueSort'].forEach(id=>$('#'+id).addEventListener(id==='valueSearch'?'input':'change',()=>{state.valuePage=1;paint();}));
+    $$('[data-value-view]').forEach(button=>button.addEventListener('click',()=>{valueView=button.dataset.valueView;$$('[data-value-view]').forEach(b=>b.classList.toggle('active',b===button));paint();}));paint();
+    $('#downloadCsvTemplate')?.addEventListener('click',()=>{
+      const csv='game,item_name,value,value_min,value_max,rarity,demand,image_url,value_unit,source_name,source_url,trend,stability,category\n';
+      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='rohblox-value-import-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
+  }
+
+  async function renderCalculator() {
+    const data=await pagedRows(()=>db.from('item_values').select('id,game,item_name,value,value_unit,rarity,demand,trend,stability,image_url,category').eq('is_active',true).order('game').order('item_name').order('id'));
+    state.calcCatalog=data;state.calcGive=[];state.calcGet=[];state.calcPickerSide='give';state.calcPickerCategory='All';state.calcPickerGame='All';state.calcPickerPage=1;
+    const categories=['All',...new Set(data.map(x=>x.category||'General'))];
+    main.innerHTML=pageIntro('TRADE TOOL','Trade calculator','Build both sides of a trade with the same quick item-picker flow used by modern trading calculators.')+
+      `<section class="calc-reference-shell panel">
+        <div class="calc-reference-top"><div><div class="eyebrow">TRADE BUILDER</div><p class="muted">Add as many catalogue items as needed to either side. Filter by game or category, search, and add items; totals update instantly.</p></div><button type="button" class="btn btn-ghost btn-small" id="calcSwap">⇄ Swap offers</button></div>
+        <div class="calc-offer-block"><div class="calc-offer-heading"><h3>YOUR OFFER</h3><span id="giveTotal">0</span></div><div class="calc-slot-grid" id="giveItems"></div></div>
+        <div class="calc-offer-block"><div class="calc-offer-heading"><h3>THEIR OFFER</h3><span id="getTotal">0</span></div><div class="calc-slot-grid" id="getItems"></div></div>
+        <div class="calc-empty-hint" id="calcEmptyHint">Add items to see the trade breakdown.</div>
+        <div class="calc-comparison"><div class="calc-comparison-labels"><b>YOUR OFFER</b><strong>RB</strong><b>THEIR OFFER</b></div><div class="calc-comparison-bar"><span id="calcGiveBar"></span><span id="calcGetBar"></span></div><div class="calc-comparison-values"><b id="calcGiveValue">0</b><b id="calcGetValue">0</b></div></div>
+        <div class="calc-action-row"><button type="button" class="btn btn-secondary" id="calcClear">Clear</button><button type="button" class="btn btn-ghost" id="calcSettings" title="Calculator notes">ⓘ</button><button type="button" class="btn btn-ghost" id="calcSwapBottom">⇄ Swap</button></div>
+        <div class="calc-notice" id="calcNotice">Values are community references. Check demand, item condition and current market activity before trading.</div>
+        <div class="calc-result" id="calcResult"></div>
+        <div class="button-row calc-export-row"><button type="button" class="btn btn-soft" id="calcCopy">Copy trade text</button><button type="button" class="btn btn-primary" id="calcSave">Save calculation</button></div>
+      </section>
+      <section class="panel calc-history-panel"><div class="panel-head"><div><h3>Recent calculations</h3><small class="muted">Saved only on this device</small></div><button type="button" class="text-link" id="calcClearHistory">Clear history</button></div><div id="calcHistoryList"></div></section>
+      <section class="calc-picker-modal" id="calcPickerModal" hidden aria-modal="true" role="dialog" aria-labelledby="calcPickerTitle"><div class="calc-picker-backdrop" data-picker-close></div><div class="calc-picker-panel"><div class="calc-picker-head"><div><div class="eyebrow">ITEM CATALOGUE</div><h3 id="calcPickerTitle">Choose an item</h3></div><button type="button" class="icon-button" data-picker-close aria-label="Close item picker">×</button></div><div class="calc-category-chips" id="calcCategoryChips"></div><input id="calcPickerSearch" class="calc-picker-search" type="search" placeholder="Search items…" autocomplete="off"><div class="calc-picker-tools"><select id="calcPickerGame" aria-label="Filter calculator by game"><option value="All">All games</option>${[...new Set(data.map(x=>x.game))].sort().map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select><select id="calcPickerSort" aria-label="Sort calculator items"><option value="name">Name A–Z</option><option value="high">Highest value</option><option value="low">Lowest value</option></select></div><div class="calc-picker-count" id="calcPickerCount"></div><div class="calc-picker-grid" id="calcPickerGrid"></div><div class="calc-picker-more" id="calcPickerMore"></div></div></section>`;
+    $('#calcCategoryChips').innerHTML=categories.map(c=>`<button type="button" class="calc-category-chip ${c==='All'?'active':''}" data-picker-category="${esc(c)}">${esc(c)}</button>`).join('');
+    const openPicker=side=>{state.calcPickerSide=side;state.calcPickerPage=1;$('#calcPickerTitle').textContent=side==='give'?'Choose an item for Your Offer':'Choose an item for Their Offer';$('#calcPickerSearch').value='';$('#calcPickerModal').hidden=false;paintCalcPicker();$('#calcPickerSearch').focus();};
+    $('#calcPickerSearch').addEventListener('input',()=>{state.calcPickerPage=1;paintCalcPicker();});
+    $('#calcPickerGame').addEventListener('change',e=>{state.calcPickerGame=e.target.value;state.calcPickerPage=1;paintCalcPicker();});
+    $('#calcPickerSort').addEventListener('change',()=>{state.calcPickerPage=1;paintCalcPicker();});
+    $('#calcCategoryChips').addEventListener('click',e=>{const b=e.target.closest('[data-picker-category]');if(!b)return;state.calcPickerCategory=b.dataset.pickerCategory;state.calcPickerPage=1;$$('[data-picker-category]').forEach(x=>x.classList.toggle('active',x===b));paintCalcPicker();});
+    $('#calcPickerGrid').addEventListener('click',e=>{const b=e.target.closest('[data-picker-item]');if(!b)return;const side=state.calcPickerSide,arr=side==='give'?state.calcGive:state.calcGet;if(arr.length>=50){toast('A side can contain up to 50 items.','info');return;}arr.push(b.dataset.pickerItem);$('#calcPickerModal').hidden=true;paintCalculator();});
+    $('#calcPickerModal').addEventListener('click',e=>{if(e.target.closest('[data-picker-close]'))$('#calcPickerModal').hidden=true;});
+    $('#giveItems').addEventListener('click',e=>{if(e.target.closest('[data-slot-add]'))openPicker('give');});
+    $('#getItems').addEventListener('click',e=>{if(e.target.closest('[data-slot-add]'))openPicker('get');});
+    $('#calcClear').addEventListener('click',()=>{state.calcGive=[];state.calcGet=[];paintCalculator();});
+    const swap=()=>{[state.calcGive,state.calcGet]=[state.calcGet,state.calcGive];paintCalculator();};$('#calcSwap').addEventListener('click',swap);$('#calcSwapBottom').addEventListener('click',swap);
+    $('#calcSettings').addEventListener('click',()=>toast('This calculator compares catalogue values only. It does not guarantee a fair trade.','info'));
+    $('#calcSave').addEventListener('click',saveCalculatorSnapshot);
+    $('#calcClearHistory').addEventListener('click',()=>{try{localStorage.removeItem('rohblox-calc-history');}catch(_){}paintCalculatorHistory();});
+    $('#calcCopy').addEventListener('click',async()=>{const map=new Map(state.calcCatalog.map(x=>[x.id,x]));const line=(label,ids)=>`${label}: ${ids.map(id=>{const x=map.get(id);return x?`${x.item_name} (${x.game}) — ${x.value} ${x.value_unit||''}`:'';}).filter(Boolean).join(', ')||'None'}`;const summary=[line('Your Offer',state.calcGive),line('Their Offer',state.calcGet),`Totals: ${state.calcGive.reduce((a,id)=>a+Number(map.get(id)?.value||0),0)} vs ${state.calcGet.reduce((a,id)=>a+Number(map.get(id)?.value||0),0)}`].join('\n');try{await navigator.clipboard.writeText(summary);toast('Trade text copied.','success');}catch(_){toast('Clipboard is unavailable on this browser.','error');}});
+    paintCalculatorHistory();paintCalculator();
+  }
+  function paintCalcPicker(){
+    const term=clean($('#calcPickerSearch')?.value).toLowerCase(),cat=state.calcPickerCategory||'All',game=state.calcPickerGame||'All',sort=$('#calcPickerSort')?.value||'name';
+    let filtered=state.calcCatalog.filter(x=>(cat==='All'||(x.category||'General')===cat)&&(game==='All'||x.game===game)&&(!term||`${x.item_name} ${x.game} ${x.rarity||''}`.toLowerCase().includes(term)));
+    if(sort==='high')filtered.sort((a,b)=>Number(b.value)-Number(a.value));else if(sort==='low')filtered.sort((a,b)=>Number(a.value)-Number(b.value));else filtered.sort((a,b)=>String(a.item_name).localeCompare(String(b.item_name)));
+    const pageSize=48,totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));state.calcPickerPage=Math.min(Math.max(1,state.calcPickerPage||1),totalPages);
+    const list=filtered.slice(0,state.calcPickerPage*pageSize);
+    $('#calcPickerCount').textContent=`Showing ${list.length.toLocaleString()} of ${filtered.length.toLocaleString()} matching items · ${state.calcCatalog.length.toLocaleString()} total`;
+    $('#calcPickerGrid').innerHTML=list.map(x=>`<button type="button" class="calc-picker-item" data-picker-item="${esc(x.id)}"><span class="calc-picker-image">${x.image_url&&safeHttps(x.image_url)?`<img src="${esc(safeHttps(x.image_url))}" alt="" loading="lazy">`:'◇'}</span><b>${esc(x.item_name)}</b><small>${esc(x.game)}</small><strong>${Number(x.value||0).toLocaleString()} ${esc(x.value_unit||'')}</strong></button>`).join('')||'<p class="muted">No items match this search.</p>';
+    $('#calcPickerMore').innerHTML=state.calcPickerPage<totalPages?`<button type="button" class="btn btn-secondary" id="calcPickerLoadMore">Load 48 more · page ${state.calcPickerPage} of ${totalPages}</button>`:'';
+    $('#calcPickerLoadMore')?.addEventListener('click',()=>{state.calcPickerPage++;paintCalcPicker();});
+  }
+  function paintCalculator(){
+    const catalog=new Map(state.calcCatalog.map(x=>[x.id,x]));const total=ids=>ids.reduce((sum,id)=>sum+Number(catalog.get(id)?.value||0),0);
+    const renderSlots=(side)=>{const ids=side==='give'?state.calcGive:state.calcGet,box=$(`#${side}Items`);box.innerHTML=ids.map((id,i)=>{const x=catalog.get(id);return x?`<article class="calc-slot filled"><span class="calc-slot-image">${x.image_url&&safeHttps(x.image_url)?`<img src="${esc(safeHttps(x.image_url))}" alt="" loading="lazy">`:'◇'}</span><b>${esc(x.item_name)}</b><small>${Number(x.value||0).toLocaleString()} ${esc(x.value_unit||'')}</small><button type="button" class="calc-slot-remove" data-calc-remove="${side}" data-index="${i}" aria-label="Remove ${esc(x.item_name)}">×</button></article>`:'';}).join('')+`<button type="button" class="calc-slot calc-slot-empty calc-add-more" data-slot-add="${side}" ${ids.length>=50?'disabled':''}><span>＋</span><small>${ids.length?'Add another item':'Add first item'}</small><em>${ids.length}/50 selected</em></button>`;};
+    const give=total(state.calcGive),get=total(state.calcGet),diff=get-give,denom=Math.max(give,get,1),givePct=give/denom*100,getPct=get/denom*100;
+    $('#giveTotal').textContent=give.toLocaleString();$('#getTotal').textContent=get.toLocaleString();$('#calcGiveValue').textContent=give.toLocaleString();$('#calcGetValue').textContent=get.toLocaleString();$('#calcGiveBar').style.width=`${givePct}%`;$('#calcGetBar').style.width=`${getPct}%`;
+    renderSlots('give');renderSlots('get');$('#calcEmptyHint').hidden=!!(state.calcGive.length||state.calcGet.length);
+    const selected=[...state.calcGive,...state.calcGet].map(id=>catalog.get(id)).filter(Boolean),units=new Set(selected.map(x=>x.value_unit||'points')),games=new Set(selected.map(x=>x.game));let verdict='Add items to compare',explain='Select items on both sides to see a trade breakdown.';
+    if(units.size>1){verdict='Mixed value units';explain='These items use different value units. Compare them separately.';}else if(games.size>1){verdict='Cross-game trade';explain='Confirm both games use comparable value scales before relying on this result.';}else if(give&&get){const pct=Math.abs(diff)/Math.max(give,1)*100;if(pct<=5){verdict='Fair by listed value';explain='The totals are within 5% of each other.';}else if(diff>0){verdict='You get more value';explain=`Their offer is ${pct.toFixed(1)}% higher by listed value.`;}else{verdict='You give more value';explain=`Your offer is ${pct.toFixed(1)}% higher by listed value.`;}}
+    $('#calcResult').innerHTML=`<div class="calc-result-summary"><b>${verdict}</b><span>${diff>=0?'+':''}${diff.toLocaleString()} net</span><p>${explain}</p></div>`;
+  }
+
+  function saveCalculatorSnapshot(){
+    const map=new Map(state.calcCatalog.map(x=>[x.id,x]));
+    if(!state.calcGive.length&&!state.calcGet.length){toast('Add items before saving a calculation.','info');return;}
+    const snapshot={saved_at:new Date().toISOString(),give:state.calcGive.map(id=>map.get(id)).filter(Boolean),get:state.calcGet.map(id=>map.get(id)).filter(Boolean)};
+    try{const old=JSON.parse(localStorage.getItem('rohblox-calc-history')||'[]');old.unshift(snapshot);localStorage.setItem('rohblox-calc-history',JSON.stringify(old.slice(0,8)));paintCalculatorHistory();toast('Calculation saved on this device.','success');}catch(_){toast('Could not save in this browser.','error');}
+  }
+  function paintCalculatorHistory(){
+    const root=$('#calcHistoryList');if(!root)return;
+    let history=[];try{history=JSON.parse(localStorage.getItem('rohblox-calc-history')||'[]');}catch(_){}
+    root.innerHTML=history.map((x,i)=>{const sum=a=>(a||[]).reduce((n,item)=>n+Number(item.value||0),0);return `<div class="calc-history-row"><div><b>${sum(x.give).toLocaleString()} ↔ ${sum(x.get).toLocaleString()}</b><small>${esc(dateText(x.saved_at))} · ${(x.give||[]).length} given / ${(x.get||[]).length} received</small></div><button type="button" class="btn btn-ghost btn-small" data-calc-history="${i}">View</button></div>`;}).join('')||'<p class="muted">Your saved calculations will appear here.</p>';
+  }
+  async function renderMarketplace() {
+    await loadTradingCatalog();
+    const data=await pagedRows(()=>db.from('listings').select('*').order('created_at',{ascending:false}).order('id'));
+    const people=await fetchPeople(data.map(x=>x.seller_id));
+    let listingPage=1;
+    main.innerHTML=pageIntro('COMMUNITY EXCHANGE','Marketplace','Browse member-posted offers. Listings are user submitted and should be checked independently.',`<button class="btn btn-primary" id="toggleListing">＋ Create listing</button>`)+`
+      <div class="notice-inline"><b>Trading reminder</b><span>Confirm the item, game and other trader before agreeing. ROHBLOX does not hold items, verify ownership or process payments. Never share passwords or cookies.</span></div>
+      <section class="panel composer" id="listingComposer" hidden><h3>New marketplace listing</h3><form class="form-grid" data-form="listing">
+        <label>Game${gameSelect('game')}</label><label>Item / listing title${itemPicker('title')}</label>
+        <label class="wide">Description<textarea name="description" rows="3" maxlength="1500" placeholder="Item details and what you are looking for"></textarea></label>
+        <label>Reference value<input name="asking_value" type="number" min="0" step="0.01"></label>
+        <div class="wide"><button class="btn btn-primary">Publish listing</button><small class="form-hint">No cash prices, payment details, passwords or cookies.</small></div>
+      </form></section>
+      <section class="listing-toolbar panel"><input id="listingFilter" type="search" placeholder="Search game, item, seller or description…"><select id="listingGameFilter"><option value="">All games</option>${state.catalogGames.map(g=>`<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('')}</select><select id="listingStatusFilter"><option value="active">Active listings</option><option value="all">All visible statuses</option><option value="closed">Closed</option></select><select id="listingSort"><option value="recent">Newest first</option><option value="old">Oldest first</option><option value="value-high">Highest reference value</option><option value="value-low">Lowest reference value</option></select></section>
+      <p class="muted small" id="listingResultCount"></p><section class="cards-grid listing-cards-grid" id="listingCards">${data.map(x=>{
+        const p=people.get(x.seller_id)||{},mine=x.seller_id===state.user?.id;
+        return `<article class="listing-card" data-status="${esc(x.status||'active')}" data-game="${esc(x.game)}" data-value="${esc(x.asking_value??'')}" data-date="${esc(x.created_at||'')}" data-search="${esc([x.game,x.title,x.description,p.display_name,p.roblox_username].join(' ').toLowerCase())}">
+          <div class="card-top">${avatar(p,'avatar-small')}<div class="person-meta"><b><button class="member-name" data-view-member="${esc(x.seller_id)}">${esc(p.display_name||'Member')}</button>${roleBadges(p.roles)}</b><small>${esc(dateText(x.created_at))}</small></div>${statusPill(x.status)}</div>
+          <div class="eyebrow game-label">${esc(x.game)}</div><h3>${esc(x.title)}</h3><p>${esc(x.description||'No description supplied.')}</p>
+          <div class="card-bottom"><span class="muted">${x.asking_value!=null?`Reference value: ${esc(x.asking_value)}`:'No reference value'}</span>${mine?`<div class="button-row compact"><button class="btn btn-small btn-soft" data-toggle-editor="listing-edit-${esc(x.id)}">Edit</button><button class="btn btn-small btn-danger" data-close-listing="${esc(x.id)}">Close listing</button></div>`:p.allow_member_contact!==false?`<button class="btn btn-small btn-secondary" data-contact="${esc(x.seller_id)}" data-name="${esc(p.display_name||'Member')}" data-listing-game="${esc(x.game)}" data-listing-title="${esc(x.title)}">Make an offer</button>`:'<span class="muted small">Not accepting trade messages</span>'}</div>
+          ${mine?`<form id="listing-edit-${esc(x.id)}" class="inline-editor" data-form="edit-listing" data-id="${esc(x.id)}" hidden><label>Game${gameSelect('game',x.game)}</label><label>Item / title${itemPicker('title',x.game,x.title)}</label><label>Description<textarea name="description" rows="2" maxlength="1500">${esc(x.description||'')}</textarea></label><label>Reference value<input name="asking_value" type="number" min="0" step="0.01" value="${esc(x.asking_value??'')}"></label><button class="btn btn-small btn-primary">Save changes</button></form>`:''}
+        </article>`;
+      }).join('')||empty('No active listings','Create the first listing for the community.')}</section><div class="value-pagination" id="listingPagination"></div>`;
+    bindCatalogPickers($('#listingComposer'));bindCatalogPickers($('#listingCards'));
+    $('#toggleListing').onclick=()=>{if(requireActive('create a listing'))$('#listingComposer').hidden=!$('#listingComposer').hidden;};
+    const paintListings=()=>{const term=$('#listingFilter').value.toLowerCase().trim(),game=$('#listingGameFilter').value,status=$('#listingStatusFilter').value,sort=$('#listingSort').value;let cards=$$('#listingCards .listing-card');cards.sort((a,b)=>sort==='old'?a.dataset.date.localeCompare(b.dataset.date):sort==='value-high'?Number(b.dataset.value||0)-Number(a.dataset.value||0):sort==='value-low'?Number(a.dataset.value||0)-Number(b.dataset.value||0):b.dataset.date.localeCompare(a.dataset.date));const filtered=cards.filter(card=>card.dataset.search.includes(term)&&(!game||card.dataset.game===game)&&(status==='all'||(status==='closed'?['closed','cancelled','declined'].includes(card.dataset.status):card.dataset.status==='active')));const pages=Math.max(1,Math.ceil(filtered.length/12));listingPage=Math.min(listingPage,pages);cards.forEach(card=>{card.hidden=true;$('#listingCards').append(card);});filtered.forEach((card,i)=>{card.hidden=Math.floor(i/12)!==listingPage-1;});$('#listingResultCount').textContent=`${filtered.length} listings · Page ${listingPage} of ${pages}`;$('#listingPagination').innerHTML=`<button class="btn btn-ghost btn-small" data-listing-page="${Math.max(1,listingPage-1)}" ${listingPage===1?'disabled':''}>← Previous</button><button class="btn btn-ghost btn-small" data-listing-page="${Math.min(pages,listingPage+1)}" ${listingPage===pages?'disabled':''}>Next →</button>`;$('#listingPagination').querySelectorAll('[data-listing-page]').forEach(b=>b.onclick=()=>{listingPage=Number(b.dataset.listingPage);paintListings();});};
+    $('#listingFilter').addEventListener('input',()=>{listingPage=1;paintListings();});$('#listingGameFilter').addEventListener('change',()=>{listingPage=1;paintListings();});$('#listingStatusFilter').addEventListener('change',()=>{listingPage=1;paintListings();});$('#listingSort').addEventListener('change',()=>{listingPage=1;paintListings();});paintListings();
+  }
+
+  async function renderCrossTrading() {
+    await loadTradingCatalog();
+    const data=await pagedRows(()=>db.from('cross_trade_posts').select('*').order('created_at',{ascending:false}).order('id'));
+    const people=await fetchPeople(data.map(x=>x.owner_id));
+    let crossPage=1;
+    main.innerHTML=pageIntro('CROSS-GAME BOARD','Cross-trading','Find members posting what they offer and want across different games.',`<button class="btn btn-primary" id="toggleCross">＋ Create post</button>`)+`
+      <div class="notice-inline notice-caution"><b>Cross-trading carries extra risk</b><span>Check each game's rules and independently verify the other party. Do not send items first based only on a screenshot, vouch or promise.</span></div>
+      <section class="panel composer" id="crossComposer" hidden><h3>Post a cross-game offer</h3><form class="form-grid" data-form="cross">
+        <label>Offering game${gameSelect('offering_game')}</label><label>Looking for game${gameSelect('wanted_game')}</label>
+        <label>Items you offer${itemPicker('offering_items','','','offering_game')}</label><label>Items you want${itemPicker('wanted_items','','','wanted_game')}</label>
+        <label class="wide">Notes<textarea name="notes" maxlength="1200" rows="2"></textarea></label>
+        <div class="wide"><button class="btn btn-primary">Publish post</button><small class="form-hint">Check each game's rules. ROHBLOX does not verify or hold items.</small></div>
+      </form></section>
+      <section class="cross-toolbar panel"><input id="crossFilter" type="search" placeholder="Search games, items or members…"><select id="crossOfferingFilter"><option value="">Any offering game</option>${state.catalogGames.map(g=>`<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('')}</select><select id="crossWantedFilter"><option value="">Any wanted game</option>${state.catalogGames.map(g=>`<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('')}</select><select id="crossStatusFilter"><option value="open">Open posts</option><option value="all">All visible statuses</option><option value="closed">Closed</option></select></section>
+      <p class="muted small" id="crossResultCount"></p><section class="cards-grid cross-cards-grid" id="crossCards">${data.map(x=>{
+        const p=people.get(x.owner_id)||{},mine=x.owner_id===state.user?.id;
+        return `<article class="cross-card" data-status="${esc(x.status||'open')}" data-offering="${esc(x.offering_game)}" data-wanted="${esc(x.wanted_game)}" data-date="${esc(x.created_at||'')}" data-search="${esc([x.offering_game,x.wanted_game,x.offering_items,x.wanted_items,x.notes,p.display_name,p.roblox_username].join(' ').toLowerCase())}">
+          <div class="card-top">${avatar(p,'avatar-small')}<div class="person-meta"><b><button class="member-name" data-view-member="${esc(x.owner_id)}">${esc(p.display_name||'Member')}</button>${roleBadges(p.roles)}</b><small>${esc(dateText(x.created_at))}</small></div>${statusPill(x.status||'open')}</div>
+          <div class="exchange-arrow"><span>${esc(x.offering_game)}</span><b>⇄</b><span>${esc(x.wanted_game)}</span></div>
+          <div class="offer-grid"><div><small>OFFERING</small><p>${esc(x.offering_items)}</p></div><div><small>LOOKING FOR</small><p>${esc(x.wanted_items)}</p></div></div>
+          ${x.notes?`<p>${esc(x.notes)}</p>`:''}
+          <div class="card-bottom">${mine?`<div class="button-row compact"><button class="btn btn-small btn-soft" data-toggle-editor="cross-edit-${esc(x.id)}">Edit</button><button class="btn btn-small btn-danger" data-close-cross="${esc(x.id)}">Close post</button></div>`:p.allow_member_contact!==false?`<button class="btn btn-small btn-secondary" data-contact="${esc(x.owner_id)}" data-name="${esc(p.display_name||'Member')}" data-cross-offering-game="${esc(x.offering_game)}" data-cross-wanted-game="${esc(x.wanted_game)}" data-cross-offering-items="${esc(x.offering_items)}" data-cross-wanted-items="${esc(x.wanted_items)}">Make an offer</button>`:'<span class="muted small">Not accepting trade messages</span>'}</div>
+          ${mine?`<form id="cross-edit-${esc(x.id)}" class="inline-editor" data-form="edit-cross" data-id="${esc(x.id)}" hidden><label>Offering game${gameSelect('offering_game',x.offering_game)}</label><label>Wanted game${gameSelect('wanted_game',x.wanted_game)}</label><label>Items offered${itemPicker('offering_items',x.offering_game,x.offering_items,'offering_game')}</label><label>Items wanted${itemPicker('wanted_items',x.wanted_game,x.wanted_items,'wanted_game')}</label><label>Notes<textarea name="notes" maxlength="1200">${esc(x.notes||'')}</textarea></label><button class="btn btn-small btn-primary">Save changes</button></form>`:''}
+        </article>`;
+      }).join('')||empty('No open cross-trade posts','Create a post to start the board.')}</section><div class="value-pagination" id="crossPagination"></div>`;
+    bindCatalogPickers($('#crossComposer'));bindCatalogPickers($('#crossCards'));
+    $('#toggleCross').onclick=()=>{if(requireActive('create a cross-trade post'))$('#crossComposer').hidden=!$('#crossComposer').hidden;};
+    const paintCross=()=>{const term=$('#crossFilter').value.toLowerCase().trim(),offering=$('#crossOfferingFilter').value,wanted=$('#crossWantedFilter').value,status=$('#crossStatusFilter').value;const cards=$$('#crossCards .cross-card');const filtered=cards.filter(card=>card.dataset.search.includes(term)&&(!offering||card.dataset.offering===offering)&&(!wanted||card.dataset.wanted===wanted)&&(status==='all'||(status==='closed'?['closed','cancelled'].includes(card.dataset.status):card.dataset.status==='open')));const pages=Math.max(1,Math.ceil(filtered.length/12));crossPage=Math.min(crossPage,pages);cards.forEach(card=>card.hidden=true);filtered.forEach((card,i)=>card.hidden=Math.floor(i/12)!==crossPage-1);$('#crossResultCount').textContent=`${filtered.length} cross-trade posts · Page ${crossPage} of ${pages}`;$('#crossPagination').innerHTML=`<button class="btn btn-ghost btn-small" data-cross-page="${Math.max(1,crossPage-1)}" ${crossPage===1?'disabled':''}>← Previous</button><button class="btn btn-ghost btn-small" data-cross-page="${Math.min(pages,crossPage+1)}" ${crossPage===pages?'disabled':''}>Next →</button>`;$('#crossPagination').querySelectorAll('[data-cross-page]').forEach(b=>b.onclick=()=>{crossPage=Number(b.dataset.crossPage);paintCross();});};
+    $('#crossFilter').addEventListener('input',()=>{crossPage=1;paintCross();});$('#crossOfferingFilter').addEventListener('change',()=>{crossPage=1;paintCross();});$('#crossWantedFilter').addEventListener('change',()=>{crossPage=1;paintCross();});$('#crossStatusFilter').addEventListener('change',()=>{crossPage=1;paintCross();});paintCross();
+  }
+
+  async function renderCommunity() {
+    const channels=['general','trading','help','cross-trading','cross-trade-vouches'];
+    if(!channels.includes(state.communityChannel))state.communityChannel='general';
+    const data=await rows(db.from('community_messages').select('*').eq('channel',state.communityChannel).order('created_at',{ascending:true}).limit(150));
+    const people=await fetchPeople(data.map(x=>x.user_id));
+    main.innerHTML=pageIntro('MEMBER CHANNELS','Community','Public channels for helpful discussions. Never post personal details or account credentials.',`<button class="btn btn-soft" id="refreshChat">↻ Refresh</button>`)+`
+      <div class="chat-layout"><aside class="channel-list"><div class="eyebrow">CHANNELS</div>${channels.map(c=>`<button class="channel-button ${c===state.communityChannel?'active':''}" data-channel="${c}"><span>#</span>${c}</button>`).join('')}</aside>
+        <section class="chat-box"><div class="chat-head"><b># ${esc(state.communityChannel)}</b><small>${state.communityChannel==='cross-trade-vouches'?'Vouches are user-submitted and are not proof of trust.':'Public member conversation'}</small></div>
+        <div class="chat-messages" id="chatMessages">${data.map(x=>{const p=people.get(x.user_id)||{};return `<article class="chat-message" data-message-id="${esc(x.id)}">${avatar(p,'avatar-small')}<div><div class="chat-meta"><b>${esc(p.display_name||'Member')} ${roleBadges(p.roles)}</b><time>${esc(dateText(x.created_at))}</time></div><p>${esc(x.message)}</p></div></article>`;}).join('')||empty('No messages yet','Start the conversation in this channel.')}</div>
+        <form class="chat-form" data-form="chat"><textarea name="message" maxlength="1500" rows="2" required placeholder="Write a community message…"></textarea><button class="btn btn-primary">Send</button></form></section></div>`;
+    $('#refreshChat').onclick=renderCommunity;$('#chatMessages').scrollTop=$('#chatMessages').scrollHeight;
+    if(state.communityRealtimeChannel){await db.removeChannel(state.communityRealtimeChannel);state.communityRealtimeChannel=null;}
+    const liveChannel=db.channel(`rohblox-community-${state.communityChannel}`);
+    liveChannel.on('postgres_changes',{event:'INSERT',schema:'public',table:'community_messages',filter:`channel=eq.${state.communityChannel}`},async payload=>{
+      const msg=payload.new,box=$('#chatMessages');
+      if(!box||!msg||msg.channel!==state.communityChannel||box.querySelector(`[data-message-id="${msg.id}"]`))return;
+      try{
+        const person=(await fetchPeople([msg.user_id])).get(msg.user_id)||{};
+        const node=document.createElement('article');
+        node.className='chat-message';node.dataset.messageId=msg.id;
+        node.innerHTML=`${avatar(person,'avatar-small')}<div><div class="chat-meta"><b>${esc(person.display_name||'Member')} ${roleBadges(person.roles)}</b><time>${esc(dateText(msg.created_at))}</time></div><p>${esc(msg.message)}</p></div>`;
+        box.append(node);box.scrollTop=box.scrollHeight;
+      }catch(error){console.warn('Realtime chat message:',error.message);}
+    }).subscribe();
+    state.communityRealtimeChannel=liveChannel;
+  }
+
+  async function renderMembers() {
+    const cols='id,display_name,roblox_username,avatar_url,bio,created_at,account_status,banner_url,show_avatar,show_banner,show_roblox_username,show_bio,show_member_since,show_trade_count,show_listings,show_reviews,allow_member_contact,profile_visibility';
+    if(state.viewProfileId){
+      let person=state.viewProfileId===state.user?.id?state.profile:(await rows(db.from('rb_public_profiles').select('id,display_name,roblox_username,avatar_url,bio,created_at,account_status,banner_url,show_avatar,show_banner,show_roblox_username,show_bio,show_member_since,show_trade_count,show_listings,show_reviews,allow_member_contact,profile_visibility').eq('id',state.viewProfileId).limit(1)))[0];
+      if(!person||(person.account_status!=='active'&&person.id!==state.user?.id)){state.viewProfileId=null;return renderMembers();}
+      const self=person.id===state.user?.id;
+      const showListings=self||person.show_listings!==false,showReviews=self||person.show_reviews!==false,showTrades=self||person.show_trade_count===true;
+      const [listings,cross,ownTrades,reviews,rolePeople]=await Promise.all([
+        showListings?rows(db.from('listings').select('id,game,title,description,asking_value,created_at').eq('seller_id',person.id).eq('status','active').order('created_at',{ascending:false}).limit(20)):Promise.resolve([]),
+        showListings?rows(db.from('cross_trade_posts').select('id,offering_game,wanted_game,offering_items,wanted_items,notes,created_at').eq('owner_id',person.id).eq('status','open').order('created_at',{ascending:false}).limit(20)):Promise.resolve([]),
+        showTrades?(self?pagedRows(()=>db.from('trades').select('id,status').or(`initiator_id.eq.${person.id},recipient_id.eq.${person.id}`).order('created_at',{ascending:false}).order('id')):rows(db.from('rb_public_member_stats').select('completed_trade_count').eq('user_id',person.id).limit(1))):Promise.resolve([]),
+        showReviews?rows(db.from('rb_member_reviews').select('rating,review,created_at,reviewer_id').eq('target_user_id',person.id).order('created_at',{ascending:false}).limit(12)).catch(()=>[]):Promise.resolve([]),
+        fetchPeople([person.id])
+      ]);
+      person.roles=self?state.roles:(rolePeople.get(person.id)?.roles||[]);
+      const completedTradeCount=showTrades?(self?ownTrades.filter(t=>t.status==='completed').length:Number(ownTrades[0]?.completed_trade_count||0)):null;
+      const average=reviews.length?(reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length).toFixed(1):'—';
+      const reviewers=await fetchPeople(reviews.map(r=>r.reviewer_id));
+      const banner=person.show_banner===false&&!self?'':safeHttps(person.banner_url);
+      main.innerHTML=pageIntro('PUBLIC MEMBER PROFILE',person.display_name||'Member','Member details and public activity.',`<button class="btn btn-soft" data-members-back>← All members</button>`)+`
+        <section class="member-profile-hero" ${banner?`style="--profile-cover:url('${esc(banner)}')"`:''}>${person.show_avatar===false&&!self?avatar({...person,avatar_url:null},'avatar-large'):avatar(person,'avatar-large')}<div><h2>${esc(person.display_name||'Member')}</h2>${roleBadges(person.roles)}${person.show_roblox_username!==false||self?`<p>${esc(person.roblox_username?'@'+person.roblox_username:'Roblox username not linked')}</p>`:''}${person.show_member_since!==false||self?`<p>Member since ${esc(new Date(person.created_at).toLocaleDateString())}</p>`:''}${person.show_bio!==false||self?`<p>${esc(person.bio||'No public bio added.')}</p>`:''}<div class="button-row">${self?'<button class="btn btn-secondary" data-page="profile">Edit profile</button>':person.allow_member_contact!==false?`<button class="btn btn-primary" data-contact="${esc(person.id)}">Start a trade offer</button>`:'<span class="muted">This member is not accepting trade messages.</span>'}</div></div></section>
+        <div class="stats-grid">${showListings?stat('▦','Active listings',String(listings.length),'Marketplace posts'):''}${showListings?stat('⇄','Open cross-trades',String(cross.length),'Exchange posts'):''}${showTrades?stat('✓','Completed trades',String(completedTradeCount),'Mutual confirmations'):''}${showReviews?stat('★','Member rating',average,`${reviews.length} review(s)`):''}</div>
+        ${showReviews?`<section class="panel"><div class="panel-head"><h3>Community feedback</h3><span class="soft-tag">${average} / 5</span></div>${reviews.map(r=>`<div class="member-post-row"><b>${esc(reviewers.get(r.reviewer_id)?.display_name||'Member')}</b><span>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><span>${esc(r.review||'No written review.')}</span><small>${esc(dateText(r.created_at))}</small></div>`).join('')||'<p class="muted">No reviews yet. Reviews can only be left after a completed in-site trade.</p>'}</section>`:''}
+        ${showListings?`<section class="panel"><h3>Marketplace listings</h3>${listings.map(x=>`<div class="member-post-row"><b>${esc(x.title)}</b><span>${esc(x.game)}</span><span>${x.asking_value==null?'No value listed':'Ref. '+esc(x.asking_value)}</span></div>`).join('')||'<p class="muted">No active listings.</p>'}</section>
+        <section class="panel"><h3>Cross-trading posts</h3>${cross.map(x=>`<div class="member-post-row"><b>${esc(x.offering_game)} ⇄ ${esc(x.wanted_game)}</b><span>${esc(x.offering_items)} → ${esc(x.wanted_items)}</span></div>`).join('')||'<p class="muted">No open posts.</p>'}</section>`:''}`;
+      return;
+    }
+    const data=await rows(db.from('rb_public_profiles').select(cols).order('created_at',{ascending:false}).limit(250));
+    const memberRoleMap=await fetchPeople(data.map(p=>p.id));
+    main.innerHTML=pageIntro('COMMUNITY','Member directory','Discover community members and view their public posts.')+`
+      <section class="filter-row"><input id="memberSearch" type="search" placeholder="Search display name or Roblox username…"><select id="memberSort"><option value="recent">Recently joined</option><option value="name">Name A–Z</option></select></section>
+      <section class="member-directory" id="memberCards">${data.map(p=>`<article class="member-card" data-search="${esc([p.display_name,p.roblox_username,p.bio].join(' ').toLowerCase())}">${avatar(p.show_avatar===false?{...p,avatar_url:null}:p,'avatar-large')}<h3>${esc(p.display_name)}</h3>${roleBadges(memberRoleMap.get(p.id)?.roles||[])}${p.show_roblox_username!==false?`<small>${esc(p.roblox_username?'@'+p.roblox_username:'Roblox not linked')}</small>`:''}${p.show_bio!==false?`<p class="member-bio">${esc(p.bio||'No bio added yet.')}</p>`:''}<button class="btn btn-secondary btn-small" data-view-member="${esc(p.id)}">View profile</button></article>`).join('')||empty('No members found','New member profiles will appear here.')}</section>`;
+    const paint=()=>{$$('#memberCards [data-search]').forEach(c=>c.hidden=!c.dataset.search.includes($('#memberSearch').value.toLowerCase().trim()));};
+    $('#memberSearch').addEventListener('input',paint);
+    $('#memberSort').addEventListener('change',e=>{
+      const cards=$$('#memberCards .member-card');
+      cards.sort((a,b)=>e.target.value==='name'?a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent):0);
+      cards.forEach(c=>$('#memberCards').append(c));
+    });
+  }
+
+  async function renderRoles() {
+    if(!state.canManageRoles){main.innerHTML=empty('Role management locked','Your role does not have permission to manage member roles.');return;}
+    const [users,roles,assignments,platformAdmins]=await Promise.all([
+      pagedRows(()=>db.from('rb_public_profiles').select('id,display_name,roblox_username,account_status').order('display_name').order('id')),
+      rows(db.from('rb_roles').select('code,name,position,badge_color,accent_color,tertiary_color,font_style,permissions,is_assignable').order('position',{ascending:false})),
+      pagedRows(()=>db.from('rb_user_roles').select('user_id,rb_roles(code,name,position,badge_color,accent_color,tertiary_color,font_style)').order('user_id')),
+      rows(db.from('rohblox_admins').select('user_id'))
+    ]);
+    const byUser=new Map();assignments.forEach(a=>{if(!byUser.has(a.user_id))byUser.set(a.user_id,[]);if(a.rb_roles)byUser.get(a.user_id).push(a.rb_roles);});
+    const myRank=Math.max(state.isAdmin?950:0,...state.roles.map(r=>Number(r.position)||0));
+    const adminIds=new Set(platformAdmins.map(a=>a.user_id));
+    const targetRank=u=>Math.max(adminIds.has(u.id)?950:0,...(byUser.get(u.id)||[]).map(r=>Number(r.position)||0));
+    const isOwner=state.roles.some(r=>r.code==='owner');
+    const eligibleUsers=users.filter(u=>((u.id===state.user.id&&isOwner)||(u.id!==state.user.id&&targetRank(u)<myRank))&&!['restricted','banned'].includes(u.account_status));
+    const eligibleRoles=roles.filter(r=>(r.is_assignable||r.code==='trade_restricted')&&Number(r.position)<myRank);
+    const myRoleLabel=state.roles.slice().sort((a,b)=>b.position-a.position)[0]?.name||(state.isAdmin?'Platform Admin':'Member');
+    main.innerHTML=pageIntro('HIERARCHY & BADGES','Role management','Assign multiple roles at once, design role tags, and create new roles below your own rank.')+`
+      <section class="panel role-manager"><div class="panel-head"><div><div class="eyebrow">MULTI-ROLE ASSIGNMENT</div><h3>Change a member's roles</h3><p class="muted">Your highest role: ${esc(myRoleLabel)} · rank ${myRank}${isOwner?' · Owner self-assignment enabled':''}</p></div></div>
+        <form class="stack-form" data-form="role-manage">
+          <label>Member<select name="target_user_id" required><option value="">Choose a member…</option>${eligibleUsers.map(u=>`<option value="${esc(u.id)}">${esc(u.display_name)}${u.id===state.user.id?' (You · Owner)':''}</option>`).join('')}</select><small class="form-hint" id="selectedMemberRoles">Choose a member to see their current roles.</small></label>
+          <fieldset class="role-choice-field"><legend>Roles to grant or remove</legend><div class="role-choice-grid">${eligibleRoles.map(r=>`<label class="role-choice"><input type="checkbox" name="role_codes" value="${esc(r.code)}"><span><b>${esc(r.name)}</b><small>Rank ${r.position} · ${((r.permissions||[]).map(p=>({manage_catalog:'Catalogue',manage_middlemen:'Middleman approvals',manage_giveaways:'Giveaways',manage_moderation:'Moderation',manage_roles:'Role management'}[p]||p))).join(' · ')||'Community access only'}</small></span></label>`).join('')}</div><small class="form-hint">Only select the roles needed for this member’s actual duties. Each role grants only its listed permissions.</small></fieldset>
+          <label>Action<select name="role_action"><option value="grant">Grant selected roles</option><option value="revoke">Remove selected roles</option></select></label>
+          <button class="btn btn-primary">Apply role changes</button>
+        </form></section>
+      <section class="panel"><div class="eyebrow">${state.editingRoleCode?'EDIT CUSTOM ROLE':'CREATE ROLE'}</div><h3>${state.editingRoleCode?'Update role details':'Design a custom role tag'}</h3>
+        <form class="form-grid" data-form="role-create">
+          <label>Role name<input name="role_name" maxlength="32" minlength="2" required placeholder="e.g. Value Expert" value="${esc(roles.find(r=>r.code===state.editingRoleCode)?.name||'')}"></label>
+          <label>Rank position<input name="position" type="number" min="1" max="${Math.max(1,myRank-1)}" value="${esc(roles.find(r=>r.code===state.editingRoleCode)?.position||Math.max(1,Math.min(100,myRank-1)))}" required></label>
+          <label>Primary color<input name="badge_color" type="color" value="${esc(roles.find(r=>r.code===state.editingRoleCode)?.badge_color||'#526b9b')}"></label>
+          <label>Secondary color<input name="accent_color" type="color" value="${esc(roles.find(r=>r.code===state.editingRoleCode)?.accent_color||'#8ab5a4')}"></label>
+          <label>Tertiary color<input name="tertiary_color" type="color" value="${esc(roles.find(r=>r.code===state.editingRoleCode)?.tertiary_color||'#d0a36c')}"></label>
+          <label>Font style<select name="font_style"><option value="default" ${roles.find(r=>r.code===state.editingRoleCode)?.font_style==='default'?'selected':''}>Clean</option><option value="display" ${roles.find(r=>r.code===state.editingRoleCode)?.font_style==='display'?'selected':''}>Display</option><option value="mono" ${roles.find(r=>r.code===state.editingRoleCode)?.font_style==='mono'?'selected':''}>Monospace</option><option value="serif" ${roles.find(r=>r.code===state.editingRoleCode)?.font_style==='serif'?'selected':''}>Serif</option></select></label>
+          <fieldset class="wide role-choice-field"><legend>Role permissions</legend><div class="permission-choice-grid"><label class="permission-choice"><input type="checkbox" name="permissions" value="manage_catalog" ${(roles.find(r=>r.code===state.editingRoleCode)?.permissions||[]).includes('manage_catalog')?'checked':''}><span><b>Value catalogue editor</b><small>Add, edit, archive games and update item values. No moderation or member-role powers.</small></span></label><label class="permission-choice"><input type="checkbox" name="permissions" value="manage_middlemen" ${(roles.find(r=>r.code===state.editingRoleCode)?.permissions||[]).includes('manage_middlemen')?'checked':''}><span><b>Middleman coordinator</b><small>Approve, pause or suspend trusted helper status. Cannot edit values or moderate content.</small></span></label><label class="permission-choice"><input type="checkbox" name="permissions" value="manage_giveaways" ${(roles.find(r=>r.code===state.editingRoleCode)?.permissions||[]).includes('manage_giveaways')?'checked':''}><span><b>Giveaway manager</b><small>Create and manage community giveaways and draw eligible expired events.</small></span></label><label class="permission-choice"><input type="checkbox" name="permissions" value="manage_moderation" ${(roles.find(r=>r.code===state.editingRoleCode)?.permissions||[]).includes('manage_moderation')?'checked':''}><span><b>Community moderator</b><small>Review reports and remove reported community content. No catalogue or giveaway powers.</small></span></label></div><small class="form-hint">Custom roles cannot grant platform administration or role-management authority. Those remain separate, higher-trust permissions.</small></fieldset><div class="wide"><div class="role-preview-wrap"><small>LIVE PREVIEW</small><span id="rolePreview" class="role-badge">New role</span></div><button class="btn btn-secondary">${state.editingRoleCode?'Save role changes':'Create role'}</button>${state.editingRoleCode?'<button class="btn btn-ghost" type="button" data-role-cancel-edit>Cancel edit</button>':''}</div>
+        </form>
+      </section>
+      <section class="panel"><div class="eyebrow">ROLE CATALOGUE</div><h3>Available ranks</h3><div class="role-catalog">${roles.map(r=>{const builtin=['owner','co_owner','server_manager','head_admin','admin','head_mod','senior_mod','moderator','trial_mod','head_support','support_manager','support_staff','event_manager','giveaway_manager','value_list_editor','middleman','trusted_member','vip','verified','unverified','trade_restricted'].includes(r.code);return `<div class="role-catalog-row"><span class="role-badge role-font-${esc(r.font_style||'default')}" style="--role-color:${/^#[0-9a-f]{6}$/i.test(r.badge_color||'')?r.badge_color:'#8794b8'};--role-accent:${/^#[0-9a-f]{6}$/i.test(r.accent_color||'')?r.accent_color:(r.badge_color||'#8794b8')};--role-third:${/^#[0-9a-f]{6}$/i.test(r.tertiary_color||'')?r.tertiary_color:(r.accent_color||'#65e3e1')}">${esc(r.name)}</span><b>${r.position}</b><small>${esc((r.permissions||[]).join(', ')||'Community role')}</small>${builtin?'<span class="muted small">Built-in</span>':`<div class="role-row-actions"><button type="button" class="btn btn-small btn-soft" data-role-edit="${esc(r.code)}">Edit</button><button type="button" class="btn btn-small btn-danger" data-role-delete="${esc(r.code)}" data-role-name="${esc(r.name)}">Delete</button></div>`}</div>`;}).join('')}</div><p class="form-hint">Built-in roles are protected. A custom role can only be deleted after it has been removed from every member.</p></section>
+      <section class="panel"><div class="eyebrow">MEMBER ASSIGNMENTS</div><h3>Current role holders</h3><div class="role-holder-list">${users.filter(u=>(byUser.get(u.id)||[]).length).map(u=>`<article class="role-holder"><div><b>${esc(u.display_name)}</b><small>${esc(u.roblox_username?'@'+u.roblox_username:u.id)}</small><div class="role-badge-row">${roleBadges(byUser.get(u.id))}</div></div><span class="muted">${esc(u.account_status)}</span></article>`).join('')||empty('No role assignments','Role assignments will appear here.')}</div></section>`;
+    const memberSelect=$('[data-form=role-manage] select[name=target_user_id]'),currentRoleText=$('#selectedMemberRoles');
+    const updateCurrentRoles=()=>{if(!memberSelect||!currentRoleText)return;const selected=memberSelect.value,names=(byUser.get(selected)||[]).map(r=>r.name);currentRoleText.textContent=selected?(names.length?`Current roles: ${names.join(', ')}`:'Current roles: Unverified / no assigned role'):'Choose a member to see their current roles.';};memberSelect?.addEventListener('change',updateCurrentRoles);updateCurrentRoles();
+    const preview=$('#rolePreview'),roleForm=$('[data-form=role-create]');
+    if(preview&&roleForm){const update=()=>{const f=new FormData(roleForm),name=clean(f.get('role_name'))||'New role',font=clean(f.get('font_style'))||'default';preview.textContent=name;preview.className=`role-badge role-font-${font}`;preview.style.setProperty('--role-color',clean(f.get('badge_color'))||'#526b9b');preview.style.setProperty('--role-accent',clean(f.get('accent_color'))||'#8ab5a4');preview.style.setProperty('--role-third',clean(f.get('tertiary_color'))||'#d0a36c');};roleForm.querySelectorAll('input[name=role_name],input[type=color],select[name=font_style]').forEach(el=>el.addEventListener('input',update));roleForm.querySelectorAll('input[type=color],select[name=font_style]').forEach(el=>el.addEventListener('change',update));update();}
+  }
+
+  async function renderTrades() {
+    await loadTradingCatalog();
+    const uid=state.user.id;
+    const data=await rows(db.from('trades').select('*').or(`initiator_id.eq.${uid},recipient_id.eq.${uid}`).order('created_at',{ascending:false}).limit(100));
+    const people=await fetchPeople(data.flatMap(x=>[x.initiator_id,x.recipient_id]));
+    main.innerHTML=pageIntro('OFFER MANAGEMENT','Trade center','Send written offers, track responses and record mutual completion confirmations.',`<span class="soft-tag">${data.length} records</span>`)+`
+      <section class="panel"><h3>Find a member</h3><form class="filter-row" data-form="member-search"><input name="term" required placeholder="Display name or exact Roblox username"><button class="btn btn-secondary">Search</button></form><div id="memberResults" class="member-results"></div></section>
+      <section class="panel composer" id="tradeComposer" ${state.selectedRecipient?'':'hidden'}><div class="panel-head"><h3>Send a trade offer</h3><button class="text-link" id="clearRecipient">Clear selection</button></div><p class="muted">To: <b id="recipientName">${esc(state.selectedRecipient?.display_name||'')}</b></p>
+        <form class="form-grid" data-form="trade"><label>Game you offer${gameSelect('offering_game')}</label><label>Game you want${gameSelect('requesting_game')}</label><label>Offer type<select name="trade_type"><option value="standard">Same-game exchange</option><option value="cross">Cross-game offer</option></select></label>
+        <label>Items you offer${itemPicker('offering','','','offering_game')}</label><label>Items you request${itemPicker('requesting','','','requesting_game')}</label>
+        <label class="wide">Notes<textarea name="notes" maxlength="1000" rows="2" placeholder="Optional trade details"></textarea></label><div class="wide"><button class="btn btn-primary">Send offer</button></div></form></section>
+      <section class="trade-list">${data.map(x=>{
+        const incoming=x.recipient_id===uid,other=people.get(incoming?x.initiator_id:x.recipient_id)||{},o=x.offer||{};
+        return `<article class="panel trade-record"><div class="card-top">${avatar(other,'avatar-small')}<div class="person-meta"><b>${esc(other.display_name||'Member')} ${roleBadges(other.roles)}</b><small>${incoming?'Incoming offer':'Your offer'} · ${esc(dateText(x.created_at))}</small></div>${statusPill(x.status)}</div>
+          <div class="offer-grid"><div><small>OFFERING</small><p>${esc(o.offering||'—')}</p></div><div><small>REQUESTING</small><p>${esc(o.requesting||'—')}</p></div></div><small class="muted">${esc(o.game||'Game not specified')} · ${esc(o.trade_type||'standard')} exchange</small>
+          <div class="button-row compact">${incoming&&x.status==='pending'?`<button class="btn btn-small btn-primary" data-trade-action="accept" data-id="${esc(x.id)}">Accept</button><button class="btn btn-small btn-danger" data-trade-action="decline" data-id="${esc(x.id)}">Decline</button>`:''}
+          ${!incoming&&['pending','accepted'].includes(x.status)?`<button class="btn btn-small btn-soft" data-trade-action="cancel" data-id="${esc(x.id)}">Cancel offer</button>`:''}
+          ${x.status==='accepted'?`<button class="btn btn-small btn-secondary" data-trade-action="complete" data-id="${esc(x.id)}">Confirm completion</button>`:''}
+          <button class="btn btn-small btn-ghost" data-open-thread="${esc(x.id)}">Open chat</button>${x.status==='completed'?`<button class="btn btn-small btn-soft" data-review-open="${esc(x.id)}">Leave review</button>`:''}</div>
+          ${x.status==='completed'?`<form class="inline-editor" data-form="trade-review" data-trade-id="${esc(x.id)}" hidden><label>Rating<select name="rating"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select></label><label>Review<textarea name="review" maxlength="500" rows="2" placeholder="Describe your experience respectfully."></textarea></label><button class="btn btn-primary btn-small">Submit review</button></form>`:''}
+          <p class="muted small">Your confirmation: ${(incoming?x.recipient_completed:x.initiator_completed)?'recorded':'not yet recorded'} · Other member: ${(incoming?x.initiator_completed:x.recipient_completed)?'recorded':'not yet recorded'}</p></article>`;
+      }).join('')||empty('No trade records yet','Search for a member to send an offer.')}</section>
+      <section class="panel thread-panel" id="threadPanel" hidden></section>`;
+    bindCatalogPickers($('#tradeComposer'));
+    if(state.selectedListing){
+      const listing=state.selectedListing,form=$('[data-form=trade]');
+      const setGame=(field,value)=>{const select=form?.querySelector(`[name="${field}"]`);if(!select)return;const option=[...select.options].find(o=>o.value===value);select.value=option?value:'__custom__';const custom=form.querySelector(`[name="${field}_custom"]`);if(custom)custom.value=option?'':value;select.dispatchEvent(new Event('change',{bubbles:true}));};
+      if(listing.kind==='cross'){
+        setGame('offering_game',listing.offeringGame);setGame('requesting_game',listing.wantedGame);
+        form.querySelector('[name=offering]').value=listing.offeringItems||'';form.querySelector('[name=requesting]').value=listing.wantedItems||'';form.querySelector('[name=trade_type]').value='cross';
+        form.querySelector('[name=notes]').value=`Responding to cross-trading post: ${listing.offeringGame} → ${listing.wantedGame}`;
+      }else{
+        setGame('requesting_game',listing.game);form.querySelector('[name=requesting]').value=listing.title||'';
+        form.querySelector('[name=notes]').value=`Responding to marketplace listing: ${listing.title}`;
+      }
+    }
+    $('#clearRecipient')?.addEventListener('click',()=>{state.selectedRecipient=null;state.selectedListing=null;renderTrades();});
+    if(state.openTradeId)await renderTradeThread(state.openTradeId);
+  }
+  async function renderTradeThread(id) {
+    const [tRows,msgs]=await Promise.all([
+      rows(db.from('trades').select('id,status').eq('id',id).limit(1)),
+      rows(db.from('trade_messages').select('*').eq('trade_id',id).order('created_at').limit(120))
+    ]);
+    const t=tRows[0],panel=$('#threadPanel');if(!t||!panel)return;
+    const people=await fetchPeople(msgs.map(x=>x.sender_id));
+    panel.hidden=false;
+    panel.innerHTML=`<div class="panel-head"><div><div class="eyebrow">TRADE CONVERSATION</div><h3>Trade chat</h3></div><button class="text-link" id="closeThread">Close</button></div>
+      <div class="thread-messages">${msgs.map(x=>`<article class="thread-message ${x.sender_id===state.user.id?'mine':''}"><b>${esc(people.get(x.sender_id)?.display_name||'Member')}</b><p>${esc(x.message)}</p><time>${esc(dateText(x.created_at))}</time></article>`).join('')||empty('No messages','Discuss the written offer here.')}</div>
+      ${['pending','accepted'].includes(t.status)?`<form class="chat-form" data-form="trade-message"><input type="hidden" name="trade_id" value="${esc(id)}"><textarea name="message" required maxlength="2000" rows="2" placeholder="Write a message…"></textarea><button class="btn btn-primary">Send</button></form>`:'<p class="muted">This conversation is read-only because the trade is closed.</p>'}`;
+  }
+
+  async function renderMiddleman() {
+    const uid=state.user.id;
+    const [own,queue,role,helperUsers]=await Promise.all([
+      rows(db.from('mm_requests').select('*').or(`requester_id.eq.${uid},other_party_id.eq.${uid},assigned_mm_id.eq.${uid}`).order('created_at',{ascending:false}).limit(60)),
+      state.isMM?rows(db.from('mm_requests').select('*').eq('status','queued').is('assigned_mm_id',null).order('created_at',{ascending:true}).limit(100)):Promise.resolve([]),
+      db.from('middleman_profiles').select('status').eq('user_id',uid).maybeSingle(),
+      state.canManageMiddlemen?pagedRows(()=>db.from('rb_public_profiles').select('id,display_name,account_status').eq('account_status','active').order('display_name').order('id')):Promise.resolve([])
+    ]);
+    if(role.error&&role.error.code!=='PGRST116')console.warn(role.error.message);
+    const merged=[...new Map([...queue,...own].map(x=>[x.id,x])).values()];
+    const people=await fetchPeople(merged.flatMap(x=>[x.requester_id,x.other_party_id,x.assigned_mm_id]));
+    main.innerHTML=pageIntro('TRUSTED ASSISTANCE','Middleman queue','Request assistance or, when approved, claim an unassigned request. Trusted helper approvals are handled by designated coordinators and administrators.')+`
+      ${state.canManageMiddlemen?`<section class="panel"><div class="eyebrow">TRUSTED HELPER ACCESS</div><h3>Manage middleman approvals</h3><p class="muted">This permission only controls helper approval status. It does not grant moderation, catalogue or role-management access.</p><form class="filter-row" data-form="middleman-role"><select name="user_id" required><option value="">Choose a member…</option>${helperUsers.map(u=>`<option value="${esc(u.id)}">${esc(u.display_name)} · ${esc(u.account_status)}</option>`).join('')}</select><select name="status"><option value="approved">Approve as helper</option><option value="pending">Set pending</option><option value="suspended">Suspend helper access</option></select><button class="btn btn-secondary">Save helper status</button></form></section>`:''}
+      <section class="panel"><div class="panel-head"><div><div class="eyebrow">NEW REQUEST</div><h3>Request middleman assistance</h3></div>${state.isMM?'<span class="status-pill status-approved">Approved helper</span>':''}</div>
+        <form class="stack-form" data-form="middleman"><label>Other party ROHBLOX username (optional)<input name="other_party" maxlength="80" placeholder="Exact ROHBLOX display name or Roblox username"></label>
+        <label>Trade details<textarea name="details" maxlength="2000" rows="4" required placeholder="Describe both games, items and parties. Never include passwords or private credentials."></textarea></label><button class="btn btn-primary">Submit request</button></form></section>
+      ${state.isMM?`<section class="panel"><div class="panel-head"><div><div class="eyebrow">AVAILABLE FOR APPROVED HELPERS</div><h3>Unassigned queue</h3></div><span class="soft-tag">${queue.length} waiting</span></div>
+        <div class="trade-list">${queue.map(x=>`<article class="admin-row"><div><b>Request ${esc(x.id.slice(0,8))}</b><p>${esc(x.details)}</p><small>${esc(dateText(x.created_at))}</small></div><div class="admin-row-actions"><button class="btn btn-small btn-primary" data-mm-claim="${esc(x.id)}">Claim request</button></div></article>`).join('')||empty('Queue is clear','No unassigned requests at the moment.')}</div></section>`:''}
+      <section class="panel"><div class="panel-head"><div><div class="eyebrow">YOUR REQUESTS</div><h3>Request history</h3></div></div>
+        <div class="trade-list">${own.map(x=>`<article class="panel"><div class="card-top"><div><b>${esc(people.get(x.requester_id)?.display_name||'Member')} ↔ ${esc(people.get(x.other_party_id)?.display_name||'Not specified')}</b><small>${esc(dateText(x.created_at))}</small></div>${statusPill(x.status)}</div><p>${esc(x.details)}</p><small class="muted">Assigned helper: ${esc(people.get(x.assigned_mm_id)?.display_name||'Not assigned')}</small>
+        ${state.isMM&&x.assigned_mm_id===uid&&x.status==='assigned'?`<button class="btn btn-small btn-secondary" data-mm-status="${esc(x.id)}" data-status="in_progress">Start assistance</button>`:''}
+        ${state.isMM&&x.assigned_mm_id===uid&&x.status==='in_progress'?`<button class="btn btn-small btn-primary" data-mm-status="${esc(x.id)}" data-status="completed">Mark completed</button>`:''}</article>`).join('')||empty('No requests yet','Your submitted and assigned requests appear here.')}</div></section>
+      ${!state.isMM?`<p class="form-hint">Want to be a middleman? Contact the community administration team. Members cannot approve their own helper status.</p>`:''}`;
+  }
+
+  async function renderGiveaways() {
+    const data=await rows(db.from('giveaways').select('*').neq('status','draft').order('created_at',{ascending:false}).limit(100));
+    const [entries,ownClaims]=state.user?await Promise.all([
+      rows(db.from('giveaway_entries').select('giveaway_id').eq('user_id',state.user.id)),
+      rows(db.from('giveaway_claim_requests').select('*').eq('winner_id',state.user.id).order('created_at',{ascending:false}))
+    ]):[[],[]];
+    const joined=new Set(entries.map(x=>x.giveaway_id)),claims=new Map(ownClaims.map(x=>[x.giveaway_id,x]));
+    const winners=await fetchPeople(data.map(x=>x.winner_id).filter(Boolean));
+    const hostIds=data.filter(x=>x.host_id===state.user?.id).map(x=>x.id);
+    let reviewClaims=[];
+    if(state.canManageGiveaways){
+      reviewClaims=await rows(db.from('giveaway_claim_requests').select('*').eq('status','requested').order('created_at',{ascending:false}).limit(100));
+    } else if(state.user&&hostIds.length){
+      reviewClaims=await rows(db.from('giveaway_claim_requests').select('*').in('giveaway_id',hostIds).eq('status','requested').order('created_at',{ascending:false}));
+    }
+    const hostClaimMap=new Map(reviewClaims.map(x=>[x.giveaway_id,x]));
+    const createForm=state.canManageGiveaways?`<section class="panel composer" id="giveawayComposer" hidden><h3>Create a community giveaway</h3><form class="form-grid" data-form="admin-giveaway"><label>Title<input name="title" maxlength="120" minlength="3" required></label><label>End date and time<input name="ends_at" type="datetime-local" required></label><label class="wide">Description<textarea name="description" maxlength="2000" rows="3"></textarea></label><div class="wide"><button class="btn btn-primary">Publish giveaway</button></div></form></section>`:'';
+    const action=state.canManageGiveaways?`<button class="btn btn-primary" id="toggleGiveawayComposer">＋ Create giveaway</button>`:'';
+    main.innerHTML=pageIntro('COMMUNITY EVENTS','Giveaways','Join community events. Winners can submit a claim for review. Never provide account credentials.',action)+createForm+
+      `<section class="cards-grid">${data.map(x=>{
+        const claim=claims.get(x.id),hostClaim=hostClaimMap.get(x.id),isWinner=x.winner_id===state.user?.id,open=x.status==='open'&&new Date(x.ends_at)>new Date(),canManage=state.canManageGiveaways||x.host_id===state.user?.id;
+        return `<article class="giveaway-card"><div class="giveaway-top"><span class="feature-icon">✦</span>${statusPill(x.status)}</div><div class="eyebrow">COMMUNITY GIVEAWAY</div><h3>${esc(x.title)}</h3><p>${esc(x.description||'No description supplied.')}</p><div class="giveaway-meta"><span>Ends</span><b>${esc(dateText(x.ends_at))}</b></div>
+          ${x.status==='drawn'?`<div class="winner-line">🏆 Winner: <b>${esc(winners.get(x.winner_id)?.display_name||'No eligible entrant')}</b></div>`:''}
+          <div class="card-bottom">${joined.has(x.id)?'<span class="soft-tag">You entered</span>':open?`<button class="btn btn-primary btn-small" data-join-giveaway="${esc(x.id)}">Join giveaway</button>`:'<span class="muted">Entries closed</span>'}
+          ${isWinner?claim?`<span class="soft-tag">Claim ${esc(claim.status)}</span>`:`<button class="btn btn-secondary btn-small" data-claim-giveaway="${esc(x.id)}">Request prize claim</button>`:''}
+          ${canManage&&x.status==='open'&&x.host_id===state.user?.id?`<button class="btn btn-small btn-danger" data-manager-close-giveaway="${esc(x.id)}">Close event</button>`:''}
+          ${state.canManageGiveaways&&open===false&&x.status==='open'?`<button class="btn btn-small btn-primary" data-manager-draw-giveaway="${esc(x.id)}">Draw this event</button>`:''}</div>
+          ${hostClaim?`<div class="claim-review"><b>Winner claim request</b><p>${esc(hostClaim.claim_message||'No message from winner.')}</p><button class="btn btn-small btn-primary" data-review-claim="${esc(hostClaim.id)}" data-decision="approved">Approve claim</button><button class="btn btn-small btn-danger" data-review-claim="${esc(hostClaim.id)}" data-decision="declined">Decline claim</button></div>`:''}
+        </article>`;
+      }).join('')||empty('No giveaways available','New community giveaways will appear here.')}</section>`;
+    $('#toggleGiveawayComposer')?.addEventListener('click',()=>{$('#giveawayComposer').hidden=!$('#giveawayComposer').hidden;});
+  }
+
+  async function renderNotifications() {
+    const data=await rows(db.from('notifications').select('*').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(120));
+    state.unread=data.filter(x=>!x.read_at).length;paintHeader();
+    main.innerHTML=pageIntro('ACTIVITY FEED','Notifications','Trade, community and giveaway updates.',`<button class="btn btn-soft" id="refreshNotifications">↻ Refresh</button>`)+`
+      <section class="notification-list">${data.map(x=>`<article class="panel notification ${x.read_at?'':'is-unread'}"><div><b>${esc(x.title)}</b><p>${esc(x.body)}</p><small>${esc(dateText(x.created_at))}</small></div>${x.read_at?'<span class="muted">Read</span>':`<button class="btn btn-small btn-soft" data-read="${esc(x.id)}">Mark read</button>`}</article>`).join('')||empty('All caught up','New updates will appear here.')}</section>`;
+    $('#refreshNotifications').onclick=renderNotifications;
+  }
+  async function renderProfile() {
+    if(!state.profile)await loadProfile();
+    const p=state.profile||{};
+    const [trades,reviews,wishlist]=await Promise.all([
+      pagedRows(()=>db.from('trades').select('id,status').or(`initiator_id.eq.${state.user.id},recipient_id.eq.${state.user.id}`).order('created_at',{ascending:false}).order('id')),
+      rows(db.from('rb_member_reviews').select('rating,review,created_at,reviewer_id').eq('target_user_id',state.user.id).order('created_at',{ascending:false}).limit(30)).catch(()=>[]),
+      rows(db.from('rb_wishlists').select('id,game,item_name').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(60)).catch(()=>[])
+    ]);
+    const completed=trades.filter(t=>t.status==='completed').length;
+    const average=reviews.length?(reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length).toFixed(1):'—';
+    main.innerHTML=pageIntro('MEMBER SETTINGS','My profile','Build a profile that helps other members understand your trading interests and history.')+`
+      <section class="profile-hero-card" ${safeHttps(p.banner_url)?`style="--profile-cover:url('${esc(safeHttps(p.banner_url))}')"`:''}>${avatar(p,'avatar-large')}<div class="profile-hero-info"><div class="eyebrow">PUBLIC MEMBER PROFILE</div><h2>${esc(p.display_name||'Member')}</h2><div class="role-badge-row">${roleBadges(state.roles)}</div><p>${esc(p.roblox_username?'@'+p.roblox_username:'Roblox username not linked')}</p><p>${esc(p.bio||'Add a short bio to introduce yourself to the community.')}</p></div></section>
+      <section class="stats-grid">${stat('⇄','Trade records',String(trades.length),'Your in-site activity')}${stat('✓','Completed trades',String(completed),'Mutual confirmations')}${stat('★','Member rating',average,`${reviews.length} review(s)`)}${stat('♡','Wishlisted items',String(wishlist.length),'Saved for later')}</section>
+      <div class="profile-layout"><section class="panel profile-preview">${avatar(p,'avatar-large')}<h3>${esc(p.display_name||'Member')}</h3><div class="role-badge-row">${roleBadges(state.roles)}</div><p>${esc(p.roblox_username?'@'+p.roblox_username:'Roblox username not linked')}</p><span class="soft-tag">${esc(p.account_status||'active')}</span><p class="muted">Member since ${esc(new Date(p.created_at||Date.now()).toLocaleDateString())}</p></section>
+      <section class="panel"><h3>Edit public profile</h3><form class="form-grid" data-form="profile">
+        <label>Display name<input name="display_name" maxlength="32" minlength="2" required value="${esc(p.display_name||'')}"></label>
+        <label>Roblox username<input name="roblox_username" maxlength="32" value="${esc(p.roblox_username||'')}" placeholder="Your Roblox username"></label>
+        <label>Roblox user ID<input id="profileRobloxId" name="roblox_user_id" maxlength="30" value="${esc(p.roblox_user_id||'')}" placeholder="Numbers only"></label>
+        <label>Avatar URL<input id="profileAvatarUrl" name="avatar_url" type="url" maxlength="500" value="${esc(p.avatar_url||'')}" placeholder="Fetched avatar or public image URL"></label>
+        <label class="wide">Profile banner URL<input name="banner_url" type="url" maxlength="500" value="${esc(p.banner_url||'')}" placeholder="Optional HTTPS banner image URL"></label>
+        <div class="wide"><button class="btn btn-soft" id="fetchRobloxAvatar" type="button">Fetch Roblox avatar</button></div>
+        <label class="wide">Bio<textarea name="bio" rows="4" maxlength="300">${esc(p.bio||'')}</textarea></label>
+        <fieldset class="wide privacy-settings"><legend>Profile privacy</legend><label>Who can view your profile<select name="profile_visibility"><option value="public" ${p.profile_visibility==='public'||!p.profile_visibility?'selected':''}>Everyone</option><option value="members" ${p.profile_visibility==='members'?'selected':''}>Signed-in members only</option><option value="private" ${p.profile_visibility==='private'?'selected':''}>Private (only you)</option></select></label><div class="privacy-toggle-grid">${[['show_avatar','Show my avatar',true],['show_banner','Show my profile banner',true],['show_roblox_username','Show Roblox username',true],['show_bio','Show my bio',true],['show_member_since','Show member-since date',true],['show_trade_count','Show completed trade count',false],['show_listings','Show listings and cross-trades',true],['show_reviews','Show member reviews',true],['allow_member_contact','Allow members to contact me about trades',true]].map(([name,label,def])=>`<label class="privacy-toggle"><input type="checkbox" name="${name}" ${(p[name]===undefined?def:p[name])?'checked':''}><span>${label}</span></label>`).join('')}</div><small class="form-hint">Your email, login details and private account data are never shown on your public profile.</small></fieldset>
+        <div class="wide"><button class="btn btn-primary">Save profile and privacy</button><small class="form-hint">Never enter your Roblox password or cookie. The avatar lookup uses your public Roblox user ID.</small></div>
+      </form></section></div>
+      <section class="panel"><div class="panel-head"><h3>My wishlist</h3><span class="soft-tag">${wishlist.length} saved</span></div>${wishlist.map(w=>`<div class="member-post-row"><b>${esc(w.item_name)}</b><span>${esc(w.game)}</span></div>`).join('')||'<p class="muted">Save items from the Value List to build a personal wishlist.</p>'}</section>
+      <section class="panel"><div class="panel-head"><h3>Recent member reviews</h3><span class="soft-tag">${average} / 5</span></div>${reviews.map(r=>`<div class="member-post-row"><span>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span><span>${esc(r.review||'No written comment.')}</span><small>${esc(dateText(r.created_at))}</small></div>`).join('')||'<p class="muted">Reviews can only be left by members who shared a completed in-site trade with you.</p>'}</section>`;
+  }
+
+  async function renderModeration() {
+    if(!state.canManageModeration){main.innerHTML=empty('Moderation access required','Your role does not have permission to review community content.');return;}
+    const [reports,messages,reviews]=await Promise.all([
+      rows(db.from('reports').select('id,reporter_id,target_user_id,reason,details,status,created_at').order('created_at',{ascending:false}).limit(100)),
+      rows(db.from('community_messages').select('id,user_id,channel,message,created_at').order('created_at',{ascending:false}).limit(80)),
+      rows(db.from('rb_member_reviews').select('id,reviewer_id,target_user_id,rating,review,created_at').order('created_at',{ascending:false}).limit(80))
+    ]);
+    const people=await fetchPeople([...reports.flatMap(x=>[x.reporter_id,x.target_user_id]),...messages.map(x=>x.user_id),...reviews.flatMap(x=>[x.reviewer_id,x.target_user_id])]);
+    main.innerHTML=pageIntro('COMMUNITY SAFETY','Moderation queue','Review reports and remove harmful community content. Every moderation action is checked and audited by Supabase.')+
+      `<section class="panel"><div class="panel-head"><div><div class="eyebrow">MEMBER REPORTS</div><h3>Reports requiring attention</h3></div><span class="soft-tag">${reports.filter(r=>!['resolved','dismissed'].includes(r.status)).length} open</span></div>
+      <div class="admin-records">${reports.map(r=>`<article class="admin-row"><div><b>${esc(r.reason)}</b><p>${esc(r.details||'No details supplied.')}</p><small>From ${esc(people.get(r.reporter_id)?.display_name||'Member')} · ${r.target_user_id?`Target: ${esc(people.get(r.target_user_id)?.display_name||'Member')} · `:''}${esc(dateText(r.created_at))}</small></div><div class="admin-row-actions">${statusPill(r.status)}${!['resolved','dismissed'].includes(r.status)?`<button class="btn btn-small btn-soft" data-moderation-report="${esc(r.id)}" data-status="reviewing">Review</button><button class="btn btn-small btn-danger" data-moderation-report="${esc(r.id)}" data-status="resolved">Resolve</button><button class="btn btn-small btn-ghost" data-moderation-report="${esc(r.id)}" data-status="dismissed">Dismiss</button>`:''}</div></article>`).join('')||empty('No reports','New member reports will appear here.')}</div></section>
+      <section class="panel"><div class="panel-head"><div><div class="eyebrow">PUBLIC CHANNELS</div><h3>Recent community messages</h3></div><span class="soft-tag">${messages.length} loaded</span></div>
+      <div class="admin-records">${messages.map(m=>`<article class="admin-row"><div><b>${esc(people.get(m.user_id)?.display_name||'Member')} · #${esc(m.channel)}</b><p>${esc(m.message)}</p><small>${esc(dateText(m.created_at))}</small></div><div class="admin-row-actions"><button class="btn btn-small btn-danger" data-moderation-delete="community_message" data-id="${esc(m.id)}">Remove message</button></div></article>`).join('')||empty('No recent messages','Public channel messages will appear here.')}</div></section>
+      <section class="panel"><div class="panel-head"><div><div class="eyebrow">MEMBER FEEDBACK</div><h3>Recent trade reviews</h3></div><span class="soft-tag">${reviews.length} loaded</span></div>
+      <div class="admin-records">${reviews.map(r=>`<article class="admin-row"><div><b>${esc(people.get(r.reviewer_id)?.display_name||'Member')} → ${esc(people.get(r.target_user_id)?.display_name||'Member')}</b><p>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)} · ${esc(r.review||'No comment.')}</p><small>${esc(dateText(r.created_at))}</small></div><div class="admin-row-actions"><button class="btn btn-small btn-danger" data-moderation-delete="member_review" data-id="${esc(r.id)}">Remove review</button></div></article>`).join('')||empty('No reviews yet','Completed-trade reviews will appear here.')}</div></section>`;
+  }
+
+  function renderReports() {
+    main.innerHTML=pageIntro('COMMUNITY SAFETY','Report a concern','Report impersonation, harassment, suspicious activity or a concern about a member.')+`
+      <section class="panel narrow"><form class="stack-form" data-form="report"><label>Reason<input name="reason" required minlength="3" maxlength="120"></label><label>Details<textarea name="details" rows="5" maxlength="2000" required></textarea></label><button class="btn btn-primary">Submit private report</button></form></section>`;
+  }
+
+  const adminColumns={
+    profiles:['id','display_name','roblox_username','account_status','created_at'],
+    listings:['id','seller_id','game','title','status','created_at'],
+    cross_trade_posts:['id','owner_id','offering_game','wanted_game','status','created_at'],
+    trades:['id','initiator_id','recipient_id','status','created_at'],
+    reports:['id','reporter_id','target_user_id','reason','details','status','created_at'],
+    mm_requests:['id','requester_id','other_party_id','assigned_mm_id','details','status','created_at'],
+    giveaways:['id','host_id','title','status','ends_at','winner_id','created_at'],
+    giveaway_claim_requests:['id','giveaway_id','winner_id','claim_message','status','created_at','reviewed_at'],
+    middleman_profiles:['user_id','status','created_at','updated_at'],
+    item_values:['id','game','item_name','rarity','value','demand','is_active','updated_at'],
+    community_messages:['id','user_id','channel','message','created_at'],
+    admin_audit_logs:['id','actor_id','action','target_user_id','target_table','target_id','details','created_at'],
+    rb_roles:['id','code','name','position','badge_color','accent_color','font_style','permissions','is_assignable','created_at'],
+    rb_role_audit_log:['id','actor_id','target_user_id','role_code','action','created_at']
+  };
+  async function renderAdmin() {
+    await syncAdmin();
+    if(!state.isAdmin){navigate('home');return;}
+    const table=adminColumns[state.adminSection]?state.adminSection:'profiles',cols=adminColumns[table];
+    let query=db.from(table).select(cols.join(','));
+    const order=table==='item_values'?'updated_at':table==='giveaway_claim_requests'?'created_at':'created_at';
+    const data=await rows(query.order(order,{ascending:false}).limit(120));
+    const [members,reports,listings,trades]=await Promise.all([
+      safeCount('profiles',q=>q.eq('account_status','active')),
+      safeCount('reports',q=>q.in('status',['open','reviewing'])),
+      safeCount('listings',q=>q.eq('status','active')),
+      safeCount('trades',q=>q.in('status',['pending','accepted']))
+    ]);
+    main.innerHTML=pageIntro('PRIVILEGED WORKSPACE','Administration','Moderation tools are protected by admin grants and Supabase row-level security.',`<span class="verified-chip">✓ Verified administrator</span>`)+`
+      <section class="stats-grid">${stat('♙','Active members',members,'Member accounts')}${stat('⚑','Open reports',reports,'Requires review')}${stat('▦','Active listings',listings,'Marketplace')}${stat('⇄','Active trades',trades,'Pending or accepted')}</section>
+      ${table==='giveaways'?`<section class="panel composer"><h3>Create a giveaway</h3><form class="form-grid" data-form="admin-giveaway"><label>Title<input name="title" maxlength="120" minlength="3" required></label><label>End date and time<input name="ends_at" type="datetime-local" required></label><label class="wide">Description<textarea name="description" maxlength="2000" rows="3"></textarea></label><div class="wide"><button class="btn btn-primary">Publish giveaway</button></div></form></section>`:''}
+      ${table==='item_values'?`<section class="panel admin-catalog-note"><div><div class="eyebrow">CATALOGUE MANAGEMENT</div><h3>Manage games and item values in one place</h3><p class="muted">The Value List Manager now contains the game creator, item editor and CSV import. This Administration view is kept for reviewing and activating/deactivating existing records.</p></div><button class="btn btn-primary" data-page="values">Open Value List Manager</button></section>`:''}
+      ${table==='middleman_profiles'?`<section class="panel"><p class="muted">Enter a member's UUID from their profile to approve or suspend middleman access. Never approve someone without your own review.</p><form class="filter-row" id="middlemanGrant"><input name="user_id" required placeholder="Member UUID"><select name="status"><option value="approved">Approve as middleman</option><option value="suspended">Suspend middleman</option><option value="pending">Set pending</option></select><button class="btn btn-primary">Save role</button></form></section>`:''}
+      <section class="admin-workspace"><aside class="panel admin-rail"><div class="eyebrow">CONTROL CENTER</div><h3>Workspace</h3><p class="muted">Choose a record group to review. Actions are recorded in the audit log.</p><div class="admin-section-list">${Object.keys(adminColumns).map(k=>`<button type="button" data-admin-section="${k}" class="${k===table?'active':''}">${k.replaceAll('_',' ')}</button>`).join('')}</div></aside><section class="panel admin-panel"><div class="admin-panel-title"><div><div class="eyebrow">RECORD REVIEW</div><h3>${table.replaceAll('_',' ')}</h3><p class="muted">Latest ${data.length} records · select a row action to continue</p></div><div class="admin-tools"><input id="adminSearch" type="search" placeholder="Search loaded records…" aria-label="Search administration records"><select id="adminSection">${Object.keys(adminColumns).map(k=>`<option value="${k}" ${k===table?'selected':''}>${k.replaceAll('_',' ')}</option>`).join('')}</select><button class="btn btn-soft" id="refreshAdmin">↻ Refresh</button><button class="btn btn-ghost" id="exportAdmin">Export CSV</button></div></div>
+      <div class="admin-records">${data.map(row=>adminRow(table,row)).join('')||empty('No records','There are no records in this section yet.')}</div></section></section>`;
+    $('#adminSection').onchange=e=>{state.adminSection=e.target.value;renderAdmin();};
+    $('#refreshAdmin').onclick=renderAdmin;
+    $('#adminSearch')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();$$('.admin-records .admin-row').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
+    $('#exportAdmin').onclick=()=>exportCsv(table,cols,data);
+    $('#middlemanGrant')?.addEventListener('submit',async e=>{
+      e.preventDefault();const v=new FormData(e.currentTarget);
+      try{const {error}=await db.rpc('set_middleman_status',{p_user_id:clean(v.get('user_id')),p_status:clean(v.get('status'))});if(error)throw error;toast('Middleman status updated.','success');renderAdmin();}
+      catch(err){showError(err);}
+    });
+  }
+  function adminRow(table,row) {
+    const title=row.display_name||row.title||row.reason||row.action||row.item_name||row.channel||row.user_id||table;
+    const detail=row.details||row.description||row.message||row.offering_game||row.claim_message||'';
+    let actions='';
+    if(table==='profiles'){
+      actions=row.account_status==='active'?`<button class="btn btn-small btn-soft" data-admin="${esc(row.id)}" data-kind="restricted">Restrict</button><button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="banned">Ban</button>`:`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="active">Restore access</button>`;
+    } else if(table==='listings'&&row.status!=='closed')actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-listing">Close</button>`;
+    else if(table==='cross_trade_posts'&&row.status==='open')actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-cross">Close</button>`;
+    else if(table==='trades'&&!['completed','cancelled','declined'].includes(row.status))actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-trade">Close</button>`;
+    else if(table==='reports'&&!['resolved','dismissed'].includes(row.status))actions=`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="review-report">Review</button><button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="resolve-report">Resolve</button>`;
+    else if(table==='mm_requests'&&!['completed','cancelled'].includes(row.status))actions=`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="assign-mm">Assign to me</button><button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="complete-mm">Complete</button>`;
+    else if(table==='giveaways'&&row.status==='open')actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="close-giveaway">Close</button>${new Date(row.ends_at)<=new Date()?`<button class="btn btn-small btn-primary" data-admin="${esc(row.id)}" data-kind="draw-one">Draw this giveaway</button>`:''}`;
+    else if(table==='giveaway_claim_requests'&&row.status==='requested')actions=`<button class="btn btn-small btn-primary" data-review-claim="${esc(row.id)}" data-decision="approved">Approve</button><button class="btn btn-small btn-danger" data-review-claim="${esc(row.id)}" data-decision="declined">Decline</button>`;
+    else if(table==='middleman_profiles')actions=`<button class="btn btn-small btn-secondary" data-mm-role="${esc(row.user_id)}" data-role-status="${row.status==='approved'?'suspended':'approved'}">${row.status==='approved'?'Suspend':'Approve'}</button>`;
+    else if(table==='item_values')actions=`<button class="btn btn-small btn-secondary" data-admin="${esc(row.id)}" data-kind="toggle-value">${row.is_active?'Deactivate':'Activate'}</button>`;
+    else if(table==='community_messages')actions=`<button class="btn btn-small btn-danger" data-admin="${esc(row.id)}" data-kind="delete-message">Remove</button>`;
+    return `<article class="admin-row"><div><b>${esc(title)}</b><p>${esc(typeof detail==='object'?JSON.stringify(detail):detail).slice(0,300)}</p><small>${esc(table)} · ${esc(String(row.id||row.user_id||''))} · ${esc(dateText(row.created_at||row.updated_at))}</small></div><div class="admin-row-actions">${actions||statusPill(row.status||row.account_status||'logged')}</div></article>`;
+  }
+  function exportCsv(table,cols,data) {
+    const csv=[cols,...data.map(row=>cols.map(col=>row[col]??''))].map(line=>line.map(v=>'"'+String(typeof v==='object'?JSON.stringify(v):v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=`rohblox-${table}-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  }
+  async function audit(action,targetTable,targetId,targetUser,details={}) {
+    const {error}=await db.from('admin_audit_logs').insert({actor_id:state.user.id,action,target_table:targetTable,target_id:String(targetId||''),target_user_id:targetUser||null,details});
+    if(error)console.warn('Admin audit log:',error.message);
+  }
+  async function handleAdminAction(id,kind) {
+    if(!state.isAdmin)throw new Error('Administrator access is required.');
+    if(!confirm('Apply this administration action?'))return;
+    let table,patch,targetUser=null;
+    if(['active','restricted','banned'].includes(kind)){table='profiles';patch={account_status:kind};targetUser=id;}
+    else if(kind==='close-cross'){table='cross_trade_posts';patch={status:'closed',updated_at:new Date().toISOString()};}
+    else if(kind==='close-listing'){table='listings';patch={status:'closed',updated_at:new Date().toISOString()};}
+    else if(kind==='close-trade'){table='trades';patch={status:'cancelled',updated_at:new Date().toISOString()};}
+    else if(kind==='toggle-value'){
+      const current=(await rows(db.from('item_values').select('is_active').eq('id',id).limit(1)))[0];
+      if(!current)throw new Error('Value record not found.');
+      table='item_values';patch={is_active:!current.is_active,updated_at:new Date().toISOString()};
+    } else if(kind==='review-report'){table='reports';patch={status:'reviewing'};}
+    else if(kind==='resolve-report'){table='reports';patch={status:'resolved'};}
+    else if(kind==='assign-mm'){table='mm_requests';patch={assigned_mm_id:state.user.id,status:'assigned',updated_at:new Date().toISOString()};}
+    else if(kind==='complete-mm'){table='mm_requests';patch={status:'completed',updated_at:new Date().toISOString()};}
+    else if(kind==='close-giveaway'){table='giveaways';patch={status:'closed'};}
+    else if(kind==='draw-one'){
+      const {error}=await db.rpc('draw_giveaway',{p_giveaway_id:id});if(error)throw error;
+      await audit(kind,'giveaways',id,null,{});toast('This expired giveaway has been drawn.','success');return renderAdmin();
+    } else if(kind==='delete-message'){
+      const {error}=await db.from('community_messages').delete().eq('id',id);if(error)throw error;
+      await audit(kind,'community_messages',id,null,{});toast('Message removed.','success');return renderAdmin();
+    } else return;
+    const {error}=await db.from(table).update(patch).eq('id',id);if(error)throw error;
+    await audit(kind,table,id,targetUser,patch);
+    if(kind==='banned')toast('ROHBLOX ban saved. Existing sessions will be signed out when their account status is checked.','success');
+    else toast('Administration action saved.','success');
+    await renderAdmin();
+  }
+
+  async function handleForm(form) {
+    const action=form.dataset.form,v=new FormData(form),btn=$('button[type="submit"],button:not([type])',form);
+    if(btn){btn.disabled=true;btn.dataset.old=btn.textContent;btn.textContent='Saving…';}
+    try {
+      if(action==='listing'){
+        if(!requireActive('post a listing'))return;
+        const asking=clean(v.get('asking_value')),game=selectedGame(form,'game'),title=clean(v.get('title'));
+        if(!game)throw new Error('Choose a catalogue game or enter an unlisted game.');
+        const itemDetails=title?[{game,item_name:title,source:'manual_or_catalogue'}]:[];
+        const {error}=await db.from('listings').insert({seller_id:state.user.id,game,title,description:clean(v.get('description')),asking_value:asking?Number(asking):null,item_details:itemDetails});
+        if(error)throw error;toast('Listing published.','success');await renderMarketplace();
+      } else if(action==='edit-listing'){
+        if(!requireActive('edit your listing'))return;
+        const asking=clean(v.get('asking_value'));
+        const game=selectedGame(form,'game'),title=clean(v.get('title'));if(!game)throw new Error('Choose a game or enter an unlisted game.');
+        const patch={game,title,description:clean(v.get('description')),asking_value:asking?Number(asking):null,item_details:title?[{game,item_name:title,source:'manual_or_catalogue'}]:[],updated_at:new Date().toISOString()};
+        const {error}=await db.from('listings').update(patch).eq('id',form.dataset.id).eq('seller_id',state.user.id);
+        if(error)throw error;toast('Listing updated.','success');await renderMarketplace();
+      } else if(action==='cross'){
+        if(!requireActive('create a cross-trade post'))return;
+        const offeringGame=selectedGame(form,'offering_game'),wantedGame=selectedGame(form,'wanted_game');if(!offeringGame||!wantedGame)throw new Error('Choose both games or enter unlisted game names.');
+        const {error}=await db.from('cross_trade_posts').insert({owner_id:state.user.id,offering_game:offeringGame,wanted_game:wantedGame,offering_items:clean(v.get('offering_items')),wanted_items:clean(v.get('wanted_items')),notes:clean(v.get('notes'))});
+        if(error)throw error;toast('Cross-trade post published.','success');await renderCrossTrading();
+      } else if(action==='edit-cross'){
+        if(!requireActive('edit your cross-trade post'))return;
+        const offeringGame=selectedGame(form,'offering_game'),wantedGame=selectedGame(form,'wanted_game');if(!offeringGame||!wantedGame)throw new Error('Choose both games or enter unlisted game names.');
+        const patch={offering_game:offeringGame,wanted_game:wantedGame,offering_items:clean(v.get('offering_items')),wanted_items:clean(v.get('wanted_items')),notes:clean(v.get('notes')),updated_at:new Date().toISOString()};
+        const {error}=await db.from('cross_trade_posts').update(patch).eq('id',form.dataset.id).eq('owner_id',state.user.id);
+        if(error)throw error;toast('Cross-trade post updated.','success');await renderCrossTrading();
+      } else if(action==='chat'){
+        if(!requireActive('send a community message'))return;
+        const {error}=await db.from('community_messages').insert({user_id:state.user.id,channel:state.communityChannel,message:clean(v.get('message'))});
+        if(error)throw error;await renderCommunity();
+      } else if(action==='member-search'){
+        if(!requireActive('search for members'))return;
+        const term=clean(v.get('term'));
+        const [a,b]=await Promise.all([
+          db.from('rb_public_profiles').select('id,display_name,roblox_username,avatar_url,allow_member_contact').eq('allow_member_contact',true).ilike('display_name',`%${term}%`).eq('account_status','active').neq('id',state.user.id).limit(10),
+          db.from('rb_public_profiles').select('id,display_name,roblox_username,avatar_url,allow_member_contact').eq('allow_member_contact',true).ilike('roblox_username',`%${term}%`).eq('account_status','active').neq('id',state.user.id).limit(10)
+        ]);
+        if(a.error)throw a.error;if(b.error)throw b.error;
+        const found=[...new Map([...(a.data||[]),...(b.data||[])].map(x=>[x.id,x])).values()];
+        $('#memberResults').innerHTML=found.map(p=>`<button class="member-result" type="button" data-select-recipient="${esc(p.id)}" data-name="${esc(p.display_name)}">${avatar(p,'avatar-small')}<span><b>${esc(p.display_name)}</b><small>${esc(p.roblox_username?'@'+p.roblox_username:'ROHBLOX member')}</small></span></button>`).join('')||'<p class="muted">No member found. Try another search.</p>';
+      } else if(action==='trade'){
+        if(!requireActive('send a trade offer'))return;
+        if(!state.selectedRecipient)throw new Error('Search for and select a member first.');
+        const offeringGame=selectedGame(form,'offering_game'),requestingGame=selectedGame(form,'requesting_game');
+        if(!offeringGame||!requestingGame)throw new Error('Choose both games or enter unlisted game names.');
+        const offer={game:offeringGame===requestingGame?offeringGame:`${offeringGame} → ${requestingGame}`,offering_game:offeringGame,requesting_game:requestingGame,trade_type:clean(v.get('trade_type')),offering:clean(v.get('offering')),requesting:clean(v.get('requesting')),notes:clean(v.get('notes'))};
+        const {error}=await db.from('trades').insert({initiator_id:state.user.id,recipient_id:state.selectedRecipient.id,offer});
+        if(error)throw error;state.selectedRecipient=null;state.selectedListing=null;toast('Trade offer sent.','success');await renderTrades();
+      } else if(action==='trade-message'){
+        if(!requireActive('send a trade message'))return;
+        const {error}=await db.from('trade_messages').insert({trade_id:v.get('trade_id'),sender_id:state.user.id,message:clean(v.get('message'))});
+        if(error)throw error;state.openTradeId=v.get('trade_id');await renderTrades();
+      } else if(action==='middleman'){
+        if(!requireActive('request middleman assistance'))return;
+        const target=clean(v.get('other_party'));let otherId=null;
+        if(target){
+          const [byRoblox,byName]=await Promise.all([
+            db.from('rb_public_profiles').select('id').eq('roblox_username',target).neq('id',state.user.id).limit(2),
+            db.from('rb_public_profiles').select('id').eq('display_name',target).neq('id',state.user.id).limit(2)
+          ]);
+          if(byRoblox.error)throw byRoblox.error;if(byName.error)throw byName.error;
+          const matches=new Set([...(byRoblox.data||[]),...(byName.data||[])].map(x=>x.id));
+          if(matches.size===1)otherId=[...matches][0];
+          else if(matches.size>1)throw new Error('That member name is not unique. Ask them to share their exact Roblox username.');
+          else throw new Error('No matching ROHBLOX member found.');
+        }
+        const {error}=await db.from('mm_requests').insert({requester_id:state.user.id,other_party_id:otherId,details:clean(v.get('details')),status:'queued',updated_at:new Date().toISOString()});
+        if(error)throw error;toast('Middleman request submitted.','success');await renderMiddleman();
+      } else if(action==='profile'){
+        if(!requireActive('edit your profile'))return;
+        const id=clean(v.get('roblox_user_id'));
+        if(id&&!/^\d+$/.test(id))throw new Error('Roblox user ID must contain numbers only.');
+        const avatarUrl=safeHttps(clean(v.get('avatar_url')));
+        const bannerUrl=safeHttps(clean(v.get('banner_url')));
+        if(clean(v.get('avatar_url'))&&!avatarUrl)throw new Error('Avatar URL must use HTTPS.');
+        if(clean(v.get('banner_url'))&&!bannerUrl)throw new Error('Banner URL must use HTTPS.');
+        const patch={display_name:clean(v.get('display_name')),roblox_username:clean(v.get('roblox_username'))||null,roblox_user_id:id||null,avatar_url:avatarUrl||null,banner_url:bannerUrl||null,bio:clean(v.get('bio')),profile_visibility:clean(v.get('profile_visibility'))||'public',show_avatar:v.has('show_avatar'),show_banner:v.has('show_banner'),show_roblox_username:v.has('show_roblox_username'),show_bio:v.has('show_bio'),show_member_since:v.has('show_member_since'),show_trade_count:v.has('show_trade_count'),show_listings:v.has('show_listings'),show_reviews:v.has('show_reviews'),allow_member_contact:v.has('allow_member_contact')};
+        const {data,error}=await db.from('profiles').update(patch).eq('id',state.user.id).select('*').single();
+        if(error)throw error;state.profile=data;paintHeader();toast('Profile saved.','success');await renderProfile();
+      } else if(action==='report'){
+        if(!requireActive('submit a report'))return;
+        const {error}=await db.from('reports').insert({reporter_id:state.user.id,reason:clean(v.get('reason')),details:clean(v.get('details'))});
+        if(error)throw error;toast('Private report submitted.','success');form.reset();
+      } else if(action==='game-add'){
+        if(!requireActive('add a game')||!state.canManageCatalog)throw new Error('Value catalogue management permission required.');
+        const iconInput=clean(v.get('game_icon'));if(iconInput&&!safeHttps(iconInput))throw new Error('Game icon URL must use HTTPS.');
+        const {error}=await db.rpc('rb_save_game',{p_name:clean(v.get('game_name')),p_description:clean(v.get('game_description')),p_icon_url:safeHttps(iconInput)||null});
+        if(error)throw error;state.catalogTab='games';toast('Game saved to the catalogue.','success');await renderValues();
+      } else if(action==='value-add'){
+        if(!requireActive('manage item values')||!state.canManageCatalog)throw new Error('Value catalogue management permission required.');
+        const imageInput=clean(v.get('image_url')),sourceInput=clean(v.get('source_url'));
+        if(imageInput&&!safeHttps(imageInput))throw new Error('Item image URL must use HTTPS.');
+        if(sourceInput&&!safeHttps(sourceInput))throw new Error('Source URL must use HTTPS.');
+        const row={game:clean(v.get('game')),item_name:clean(v.get('item_name')),value:Number(v.get('value')),value_min:clean(v.get('value_min'))===''?null:Number(v.get('value_min')),value_max:clean(v.get('value_max'))===''?null:Number(v.get('value_max')),value_unit:clean(v.get('value_unit'))||null,rarity:clean(v.get('rarity'))||null,demand:clean(v.get('demand'))||null,image_url:safeHttps(imageInput)||null,category:clean(v.get('category'))||'General',source_name:clean(v.get('source_name'))||null,source_url:safeHttps(sourceInput)||null,trend:clean(v.get('trend'))||null,stability:clean(v.get('stability'))||null};
+        if(!row.game||!row.item_name)throw new Error('Choose a game and enter an item name.');
+        if(!Number.isFinite(row.value)||row.value<0)throw new Error('Base value must be zero or greater.');
+        if(row.value_min!==null&&(!Number.isFinite(row.value_min)||row.value_min<0))throw new Error('Minimum range must be zero or greater.');
+        if(row.value_max!==null&&(!Number.isFinite(row.value_max)||row.value_max<0))throw new Error('Maximum range must be zero or greater.');
+        if(row.value_min!==null&&row.value_max!==null&&row.value_min>row.value_max)throw new Error('Minimum range cannot exceed maximum range.');
+        if(form.dataset.id){
+          const {error}=await db.rpc('rb_update_item_value',{p_item_id:form.dataset.id,p_row:row});if(error)throw error;
+          state.editingValueId=null;toast('Item changes saved.','success');
+        } else {
+          const {error}=await db.rpc('rb_bulk_upsert_item_values',{p_rows:[row]});if(error)throw error;
+          toast('Item added to the value list.','success');
+        }
+        state.catalogTab='items';await renderValues();
+      } else if(action==='value-import'){
+        if(!requireActive('import item values')||!state.canManageCatalog)throw new Error('Value catalogue management permission required.');
+        const file=v.get('csv_file');const csv=file&&file.size?await file.text():clean(v.get('csv_data'));
+        const parsed=parseCsv(csv);if(!parsed.length)throw new Error('No valid item rows were found.');if(parsed.length>1500)throw new Error('Please split this file into batches of 1,500 rows or fewer.');
+        for(const item of parsed){if(!Number.isFinite(item.value)||item.value<0)throw new Error(`Invalid non-negative value for: ${item.item_name}`);if(item.value_min!==null&&(!Number.isFinite(item.value_min)||item.value_min<0))throw new Error(`Invalid minimum range for: ${item.item_name}`);if(item.value_max!==null&&(!Number.isFinite(item.value_max)||item.value_max<0))throw new Error(`Invalid maximum range for: ${item.item_name}`);if(item.value_min!==null&&item.value_max!==null&&item.value_min>item.value_max)throw new Error(`Minimum range exceeds maximum for: ${item.item_name}`);if(item.image_url&&!safeHttps(item.image_url))throw new Error(`Item image URL must use HTTPS: ${item.item_name}`);if(item.source_url&&!safeHttps(item.source_url))throw new Error(`Source URL must use HTTPS: ${item.item_name}`);}
+        const {data,error}=await db.rpc('rb_bulk_upsert_item_values',{p_rows:parsed});if(error)throw error;
+        state.catalogTab='import';toast(`Imported or updated ${data||parsed.length} item rows.`, 'success');await renderValues();
+      } else if(action==='role-manage'){
+        if(!state.canManageRoles)throw new Error('Role management permission required.');
+        const targetId=clean(v.get('target_user_id')),codes=v.getAll('role_codes'),roleAction=clean(v.get('role_action'));
+        if(!codes.length)throw new Error('Select at least one role.');
+        for(const code of codes){const {error}=await db.rpc('rb_manage_member_role',{p_target_user_id:targetId,p_role_code:code,p_action:roleAction});if(error)throw new Error(`${code}: ${error.message}`);}
+        toast(`${codes.length} role change(s) saved.`,'success');await syncMyRoles();await renderRoles();
+      } else if(action==='role-create'){
+        if(!state.canManageRoles)throw new Error('Role management permission required.');
+        const perms=v.getAll('permissions');
+        const rolePayload={p_name:clean(v.get('role_name')),p_position:Number(v.get('position')),p_badge_color:clean(v.get('badge_color')),p_accent_color:clean(v.get('accent_color')),p_tertiary_color:clean(v.get('tertiary_color')),p_font_style:clean(v.get('font_style')),p_permissions:perms};
+        const {error}=state.editingRoleCode
+          ?await db.rpc('rb_update_custom_role',{p_role_code:state.editingRoleCode,...rolePayload})
+          :await db.rpc('rb_create_custom_role',rolePayload);
+        if(error)throw error;state.editingRoleCode=null;toast('Custom role saved.','success');await renderRoles();
+      } else if(action==='middleman-role'){
+        if(!state.canManageMiddlemen)throw new Error('Middleman management permission required.');
+        const {error}=await db.rpc('set_middleman_status',{p_user_id:clean(v.get('user_id')),p_status:clean(v.get('status'))});
+        if(error)throw error;toast('Middleman status updated.','success');await renderMiddleman();
+      } else if(action==='trade-review'){
+        if(!requireActive('leave a trade review'))return;
+        const {error}=await db.rpc('rb_submit_trade_review',{p_trade_id:form.dataset.tradeId,p_rating:Number(v.get('rating')),p_review:clean(v.get('review'))});
+        if(error)throw error;toast('Your review was submitted.','success');await renderTrades();
+      } else if(action==='admin-value'){
+        if(!state.isAdmin)throw new Error('Administrator access is required.');
+        const value=Number(v.get('value'));if(!Number.isFinite(value)||value<0)throw new Error('Enter a valid non-negative value.');
+        const patch={game:clean(v.get('game')),item_name:clean(v.get('item_name')),value,rarity:clean(v.get('rarity'))||null,demand:clean(v.get('demand'))||null,value_unit:clean(v.get('value_unit'))||null,source_name:clean(v.get('source_name'))||null,source_url:safeHttps(clean(v.get('source_url')))||null,trend:clean(v.get('trend'))||null,stability:clean(v.get('stability'))||null,is_active:true};
+        const {data,error}=await db.from('item_values').insert(patch).select('id').single();
+        if(error)throw error;await audit('create-value-reference','item_values',data.id,null,{game:patch.game,item_name:patch.item_name});toast('Value reference added.','success');await renderAdmin();
+      } else if(action==='admin-giveaway'){
+        if(!state.canManageGiveaways)throw new Error('Giveaway management permission is required.');
+        const ends=new Date(v.get('ends_at'));if(Number.isNaN(ends.getTime())||ends<=new Date())throw new Error('Choose a future end date and time.');
+        const {data,error}=await db.from('giveaways').insert({host_id:state.user.id,title:clean(v.get('title')),description:clean(v.get('description')),ends_at:ends.toISOString(),status:'open'}).select('id').single();
+        if(error)throw error;await audit('create-giveaway','giveaways',data.id,null,{title:clean(v.get('title'))});toast('Giveaway published.','success');await renderAdmin();
+      }
+    } finally {
+      if(btn){btn.disabled=false;btn.textContent=btn.dataset.old||'Submit';}
+    }
+  }
+
+  function authFields(mode) {
+    const name=mode==='signup'?'<label>Display name<input name="display_name" maxlength="32" required></label>':'';
+    const email='<label>Email address<input name="email" type="email" autocomplete="email" required></label>';
+    const pass='<label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>';
+    if(mode==='recover')return email;
+    if(mode==='update')return `${pass}<label>Confirm new password<input name="confirm_password" type="password" minlength="8" required></label>`;
+    return `${name}${email}${pass}`;
+  }
+  function openAuth(mode='signin') {
+    state.authMode=mode;
+    const titles={signin:['Welcome back','Sign in to your ROHBLOX account.','Sign in'],signup:['Create your account','Join the ROHBLOX community.','Create account'],recover:['Reset your password','We will send a password reset link if the address is registered.','Send reset link'],update:['Choose a new password','Set a new password for your account.','Update password']};
+    const t=titles[mode]||titles.signin;
+    $('#authTitle').textContent=t[0];$('#authSubtitle').textContent=t[1];$('#authSubmit').textContent=t[2];
+    $('#authFields').innerHTML=authFields(mode);$('#authMessage').textContent='';
+    $('#authModeTabs').hidden=['recover','update'].includes(mode);
+    $('#forgotPassword').hidden=['recover','update'].includes(mode);
+    $$('#authModeTabs button').forEach(b=>b.classList.toggle('active',b.dataset.authMode===mode));
+    $('#authModal').classList.add('is-open');$('#authModal').setAttribute('aria-hidden','false');$('#accountPopover').hidden=true;
+  }
+  function closeAuth(){$('#authModal').classList.remove('is-open');$('#authModal').setAttribute('aria-hidden','true');}
+  async function handleAuth(form) {
+    const v=new FormData(form),email=clean(v.get('email')).toLowerCase(),password=String(v.get('password')||''),msg=$('#authMessage');
+    msg.textContent='';
+    try {
+      if(state.authMode==='signup'){
+        if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+        const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0],data:{display_name:clean(v.get('display_name'))||email.split('@')[0]}}});
+        if(error)throw error;msg.textContent='Account created. Check your email for a confirmation link.';
+      } else if(state.authMode==='signin'){
+        const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;closeAuth();toast('Signed in.','success');
+      } else if(state.authMode==='recover'){
+        const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});if(error)throw error;
+        msg.textContent='If this email is registered, a reset link has been sent. Check your inbox and spam folder.';
+      } else if(state.authMode==='update'){
+        const confirmPass=String(v.get('confirm_password')||'');
+        if(password.length<8)throw new Error('Use at least 8 characters.');
+        if(password!==confirmPass)throw new Error('The passwords do not match.');
+        const {error}=await db.auth.updateUser({password});if(error)throw error;closeAuth();toast('Password updated.','success');
+      }
+    } catch(error){msg.textContent=error.message||'Authentication failed.';}
+  }
+
+  const presenceSessionKey=(crypto.randomUUID?crypto.randomUUID():`session-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  async function startPresence() {
+    if(state.onlineChannel)return;
+    try {
+      const channel=db.channel('rohblox-live-presence',{config:{presence:{key:presenceSessionKey}}});
+      channel.on('presence',{event:'sync'},updatePresence);
+      channel.on('presence',{event:'join'},updatePresence);
+      channel.on('presence',{event:'leave'},updatePresence);
+      state.onlineChannel=channel;
+      channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await trackPresence();updatePresence();}});
+    } catch(error) { console.warn('Live presence unavailable:',error.message);$('#liveCountText').textContent='Live count unavailable'; }
+  }
+  async function trackPresence() {
+    if(!state.onlineChannel)return;
+    // Presence is public to channel subscribers: never broadcast user IDs or profile details.
+    try { await state.onlineChannel.track({status:'online'}); }
+    catch(error) { console.warn('Presence tracking:',error.message); }
+  }
+  function updatePresence() {
+    if(!state.onlineChannel)return;
+    // Each browser connection has its own random, non-identifying presence key.
+    const presence=state.onlineChannel.presenceState();
+    state.onlineCount=Object.keys(presence).length;
+    if($('#liveCountText'))$('#liveCountText').textContent=`${state.onlineCount} online`;
+  }
+  async function renderGuide() {
+    main.innerHTML=pageIntro('ROHBLOX SUPPORT','AI Help','Ask questions about value lists, catalogue tools, profiles, trades, middleman requests, giveaways and account safety.')+`
+      <section class="guide-layout">
+        <aside class="panel guide-sidebar"><div class="guide-mark">✦</div><div class="eyebrow">ROHBLOX GUIDE</div><h3>How can I help?</h3><p class="muted">Ask in plain language. The guide uses the live AI service when available and built-in help when it is not.</p><div class="guide-topic-list"><button type="button" data-guide="How do I create and update my profile?">◎ My profile</button><button type="button" data-guide="How do I change my theme and accent color?">◐ Appearance settings</button><button type="button" data-guide="Where can I find my notifications?">♢ Notifications</button><button type="button" data-guide="How do I report a problem or suspicious account?">⚑ Report a concern</button><button type="button" data-guide="How do I sign in, reset my password, or secure my account?">⌑ Account help</button><button type="button" data-guide="What should I do if a page or feature is not working?">✦ Troubleshooting</button></div></aside>
+        <section class="panel guide-chat-panel"><header class="guide-chat-head"><div><b>ROHBLOX Guide</b><small>Platform help · not a trade moderator</small></div><button type="button" class="btn btn-ghost btn-small" id="clearGuideChat">Clear chat</button></header>
+          <div class="assistant-messages guide-messages" id="assistantMessages" aria-live="polite">${state.guideHistory.length?state.guideHistory.map(m=>`<p class="${m.who==='user'?'assistant-user':'assistant-bot'}">${esc(m.message)}</p>`).join(''):'<p class="assistant-bot">Welcome to ROHBLOX Help. Ask me how to use a feature or solve a common website issue.</p>'}</div>
+          <form id="assistantForm" class="guide-chat-form"><input id="assistantInput" maxlength="300" placeholder="Ask a question about ROHBLOX…" autocomplete="off" required><button class="btn btn-primary">Send</button></form>
+          <p class="guide-footnote">Chat history stays in this browser tab session and is not saved as a permanent support ticket. Never share passwords, cookies, verification codes or private tokens.</p>
+        </section>
+      </section>`;
+    const box=$('#assistantMessages');if(box)box.scrollTop=box.scrollHeight;
+  }
+
+  function guideReply(question) {
+    const q=question.toLowerCase();
+    if(/profile|avatar|roblox username|bio|banner/.test(q))return 'Open My Profile from the account menu or sidebar. You can update your display name, public Roblox username, avatar, banner, bio and privacy settings. Only use your public Roblox username or user ID—never enter your Roblox password or cookie.';
+    if(/theme|color|colour|appearance|dark mode|accent/.test(q))return 'Open Settings & Themes. Choose one of the available workspace palettes, or use the accent-color control if your account is eligible. Your preference is saved in this browser. VIP-only palettes are labelled in the theme picker.';
+    if(/notification|alert|unread/.test(q))return 'Open Notifications from the sidebar or the bell icon. Select a notification to follow its related page when available. If the unread count looks out of date, refresh the page.';
+    if(/report|problem|suspicious|scam|abuse|moderation/.test(q))return 'Open Report a Concern and provide the relevant account or post details with a clear explanation. Do not include passwords, browser cookies, verification codes or private tokens. Reports are reviewed by authorized moderators.';
+    if(/sign in|login|password|reset|account|email/.test(q))return 'Use Sign in at the top of the page. Choose Forgot password if you cannot access your account, and check the inbox for the email linked to your ROHBLOX account. Never share your password or verification code with anyone.';
+    if(/page|button|broken|error|not working|loading|bug/.test(q))return 'Try refreshing the page and signing in again. If the problem continues, tell support which page you were on, what you clicked, and the exact error message. A screenshot is helpful, but hide email addresses and other private information.';
+    if(/contact|support|help/.test(q))return 'Use Report a Concern for account or content issues. For a website question, describe the page and what you were trying to do. ROHBLOX support will never need your Roblox password, cookie or verification code.';
+    if(/safe|security|password|cookie|token/.test(q))return 'Keep your Roblox password, browser cookies, two-step verification codes and recovery codes private. Use official Roblox account and trading screens, and stop if someone pressures you to share credentials or move to an unfamiliar site.';
+    return 'I can help with your ROHBLOX account, profile, appearance settings, notifications, reports, account security and common website errors. Tell me what page you are using and what you are trying to do.';
+  }
+  function addGuideMessage(message,who='bot') {
+    state.guideHistory.push({message:String(message),who});
+    const box=$('#assistantMessages');if(!box)return;
+    const row=document.createElement('p');row.className=who==='user'?'assistant-user':'assistant-bot';row.textContent=message;box.append(row);box.scrollTop=box.scrollHeight;
+  }
+  async function handleGuideQuestion(question) {
+    const text=clean(question).slice(0,300);if(!text)return;
+    addGuideMessage(text,'user');
+    const input=$('#assistantInput');if(input)input.value='';
+    const box=$('#assistantMessages');if(!box)return;
+    const placeholder=document.createElement('p');placeholder.className='assistant-bot';placeholder.textContent='Thinking…';box.append(placeholder);box.scrollTop=box.scrollHeight;
+    let reply='';
+    try {
+      if(state.user){
+        const {data,error}=await db.functions.invoke(CONFIG.aiFunctionSlug,{body:{message:`You are the ROHBLOX help assistant for ordinary members, not staff. Answer only how to use member-facing account, profile, appearance, notifications, reporting, security and troubleshooting features. Do not explain staff-only administration, adding games, editing values, CSV imports, or role management. Never ask for passwords, cookies or verification codes. User question: ${text}`}});
+        if(error)throw error;
+        if(data?.reply)reply=data.reply;
+      }
+      if(!reply)reply=guideReply(text);
+    } catch(error) {
+      console.warn('AI Guide unavailable; using local help.',error.message||error);
+      reply=guideReply(text)+'\n\n(The live AI service is unavailable right now, so this answer uses built-in help.)';
+    }
+    state.guideHistory.push({message:reply,who:'bot'});
+    placeholder.textContent=reply;box.scrollTop=box.scrollHeight;
+  }
+  async function fetchRobloxAvatar() {
+    const id=clean($('#profileRobloxId')?.value||'');
+    if(!/^\d+$/.test(id)){toast('Enter your numeric Roblox User ID first.','error');return;}
+    const button=$('#fetchRobloxAvatar');button.disabled=true;button.textContent='Looking up…';
+    try {
+      const response=await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${encodeURIComponent(id)}&size=150x150&format=Png&isCircular=false`);
+      if(!response.ok)throw new Error('Roblox avatar lookup failed.');
+      const json=await response.json(),url=json?.data?.[0]?.imageUrl;
+      if(!url)throw new Error('Roblox did not return a public avatar image.');
+      $('#profileAvatarUrl').value=url;toast('Roblox avatar found. Save your profile to keep it.','success');
+    } catch(error) { showError(error); }
+    finally {button.disabled=false;button.textContent='Fetch Roblox avatar';}
+  }
+  function parseCsv(text) {
+    const rowsOut=[];let row=[],cell='',quoted=false;
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}
+      else if(ch==='"'){quoted=!quoted;}
+      else if(ch===','&&!quoted){row.push(cell);cell='';}
+      else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()!==''))rowsOut.push(row);row=[];cell='';}
+      else cell+=ch;
+    }
+    row.push(cell);if(row.some(x=>x.trim()!==''))rowsOut.push(row);
+    if(rowsOut.length<2)throw new Error('CSV needs a header and at least one data row.');
+    const headers=rowsOut.shift().map((x,i)=>x.trim().replace(/^\uFEFF/,'').toLowerCase());
+    if(!headers.includes('game')||!headers.includes('item_name')||!headers.includes('value'))throw new Error('CSV headers must include game, item_name and value.');
+    return rowsOut.map(values=>Object.fromEntries(headers.map((h,i)=>[h,(values[i]||'').trim()]))).filter(x=>x.game&&x.item_name&&x.value!=='').map(x=>({
+      game:x.game,item_name:x.item_name,value:Number(x.value),value_min:x.value_min==null||x.value_min===''?null:Number(x.value_min),value_max:x.value_max==null||x.value_max===''?null:Number(x.value_max),rarity:x.rarity||null,demand:x.demand||null,image_url:x.image_url||null,value_unit:x.value_unit||null,
+      source_name:x.source_name||null,source_url:x.source_url||null,trend:x.trend||null,stability:x.stability||null,category:x.category||'General'
+    }));
+  }
+
+  async function handleTradeAction(id,action) {
+    const {error}=await db.rpc('respond_trade',{p_trade:id,p_action:action});
+    if(error)throw error;
+    toast(action==='complete'?'Completion confirmation recorded.':`Trade ${action} recorded.`,'success');
+    await renderTrades();
+  }
+
+  document.addEventListener('click',async event=>{
+    if(event.target.closest('#mobileScrim')){
+      $('#sidebar').classList.remove('is-open');
+      $('#mobileScrim').classList.remove('is-visible');
+      return;
+    }
+    const target=event.target.closest('button,a');
+    if(!target)return;
+    if(target.matches('[data-theme-choice]')){
+      const key=target.dataset.themeChoice,locked=['aurora','rose','gold','neon'].includes(key)&&!state.isVip;
+      if(locked){toast('This palette is reserved for verified VIP members.','info');return;}
+      try{localStorage.removeItem('rohblox-custom-accent');}catch(_){}applyTheme(key);await renderSettings();toast('Workspace theme updated.','success');return;
+    }
+    if(target.matches('[data-calc-history]')){
+      try{const history=JSON.parse(localStorage.getItem('rohblox-calc-history')||'[]'),item=history[Number(target.dataset.calcHistory)];if(!item)return;const findId=x=>state.calcCatalog.find(y=>y.id===x.id);state.calcGive=(item.give||[]).map(findId).filter(Boolean).map(x=>x.id);state.calcGet=(item.get||[]).map(findId).filter(Boolean).map(x=>x.id);paintCalculator();toast('Saved calculation loaded.','success');}catch(e){showError(e);}return;
+    }
+    if(target.matches('[data-role-edit]')){state.editingRoleCode=target.dataset.roleEdit;await renderRoles();document.querySelector('[data-form=role-create]')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(target.matches('[data-role-cancel-edit]')){state.editingRoleCode=null;await renderRoles();return;}
+    if(target.matches('[data-role-delete]')){
+      if(!state.canManageRoles)return;
+      const code=target.dataset.roleDelete,name=target.dataset.roleName||'this role';
+      if(!confirm(`Delete custom role “${name}”? This is only allowed when no members are assigned to it.`))return;
+      try{const {error}=await db.rpc('rb_delete_custom_role',{p_role_code:code});if(error)throw error;toast('Custom role deleted.','success');if(state.editingRoleCode===code)state.editingRoleCode=null;await renderRoles();}catch(e){showError(e);}return;
+    }
+    if(target.matches('[data-admin-section]')){state.adminSection=target.dataset.adminSection;await renderAdmin();return;}
+    if(target.matches('[data-catalog-tab]')){state.catalogTab=target.dataset.catalogTab;await renderValues();return;}
+    if(target.matches('[data-edit-value]')){if(!state.canManageCatalog)return;state.editingValueId=target.dataset.editValue;state.catalogTab='items';state.valuePage=1;await renderValues();document.querySelector('.value-editor-form')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(target.matches('[data-cancel-value-edit]')){state.editingValueId=null;state.catalogTab='items';state.valuePage=1;await renderValues();return;}
+    if(target.matches('[data-game-archive]')){
+      if(!state.canManageCatalog)return;
+      const name=target.dataset.gameName||'this game';
+      const active=target.dataset.active==='true';
+      if(!confirm(active?`Restore ${name} to the active catalogue?`:`Archive ${name}? Existing value records and history will be preserved; users won't be able to select this game for new posts.`))return;
+      try{const {error}=await db.rpc('rb_set_game_active',{p_game_id:target.dataset.gameArchive,p_active:active});if(error)throw error;toast(active?'Game restored.':'Game archived. Existing records were preserved.','success');state.catalogTab='games';await renderValues();}catch(e){showError(e);}return;
+    }
+    if(target.matches('#clearGuideChat')){state.guideHistory=[];renderGuide();return;}
+    const page=target.closest('[data-page]');
+    if(page){event.preventDefault();if(page.dataset.page==='members')state.viewProfileId=null;navigate(page.dataset.page);return;}
+    if(target.matches('[data-action="retry"]')){renderPage();return;}
+    if(target.matches('[data-view-member]')){state.viewProfileId=target.dataset.viewMember;navigate('members');return;}
+    if(target.matches('[data-members-back]')){state.viewProfileId=null;renderMembers();return;}
+    if(target.matches('[data-channel]')){state.communityChannel=target.dataset.channel;renderCommunity();return;}
+    if(target.matches('[data-toggle-editor]')){const editor=document.getElementById(target.dataset.toggleEditor);if(editor)editor.hidden=!editor.hidden;return;}
+    if(target.matches('[data-select-recipient]')){state.selectedRecipient={id:target.dataset.selectRecipient,display_name:target.dataset.name};$('#recipientName').textContent=target.dataset.name;$('#tradeComposer').hidden=false;$('#tradeComposer').scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(target.matches('[data-contact]')){if(!requireActive('contact a member'))return;state.selectedRecipient={id:target.dataset.contact,display_name:target.dataset.name||'Selected member'};state.selectedListing=target.dataset.crossOfferingGame?{kind:'cross',offeringGame:target.dataset.crossOfferingGame,wantedGame:target.dataset.crossWantedGame,offeringItems:target.dataset.crossOfferingItems,wantedItems:target.dataset.crossWantedItems}:target.dataset.listingGame?{kind:'listing',game:target.dataset.listingGame,title:target.dataset.listingTitle}:null;navigate('trades');await renderTrades();$('#tradeComposer').hidden=false;$('#recipientName').textContent=state.selectedRecipient.display_name;return;}
+    if(target.matches('[data-trade-action]')){try{await handleTradeAction(target.dataset.id,target.dataset.tradeAction);}catch(e){showError(e);}return;}
+    if(target.matches('[data-open-thread]')){state.openTradeId=target.dataset.openThread;await renderTradeThread(state.openTradeId);return;}
+    if(target.matches('[data-join-giveaway]')){if(!requireActive('join a giveaway'))return;const {error}=await db.from('giveaway_entries').insert({giveaway_id:target.dataset.joinGiveaway,user_id:state.user.id});if(error&&error.code!=='23505')showError(error);else{toast(error?'You already entered this giveaway.':'Giveaway entry saved.','success');renderGiveaways();}return;}
+    if(target.matches('[data-claim-giveaway]')){if(!requireActive('request a giveaway claim'))return;const message=prompt('Add a short note for the giveaway host (optional):')||'';try{const {error}=await db.rpc('request_giveaway_claim',{p_giveaway_id:target.dataset.claimGiveaway,p_claim_message:message.slice(0,1000)});if(error)throw error;toast('Claim request sent to the host.','success');renderGiveaways();}catch(e){showError(e);}return;}
+    if(target.matches('[data-review-claim]')){if(!state.isAdmin&&!state.user)return;try{const {error}=await db.rpc('review_giveaway_claim',{p_claim_id:target.dataset.reviewClaim,p_status:target.dataset.decision});if(error)throw error;toast('Claim decision saved.','success');renderPage();}catch(e){showError(e);}return;}
+    if(target.matches('[data-manager-draw-giveaway]')){if(!state.canManageGiveaways)return;try{const {error}=await db.rpc('draw_giveaway',{p_giveaway_id:target.dataset.managerDrawGiveaway});if(error)throw error;toast('Giveaway drawn.','success');renderGiveaways();}catch(e){showError(e);}return;}
+    if(target.matches('[data-manager-close-giveaway]')){if(!state.canManageGiveaways)return;if(!confirm('Close this giveaway?'))return;const {error}=await db.from('giveaways').update({status:'closed'}).eq('id',target.dataset.managerCloseGiveaway).eq('host_id',state.user.id);if(error)showError(error);else{toast('Giveaway closed.','success');renderGiveaways();}return;}
+    if(target.matches('[data-moderation-report]')){if(!state.canManageModeration)return;try{const {error}=await db.rpc('rb_moderate_report',{p_report_id:target.dataset.moderationReport,p_status:target.dataset.status});if(error)throw error;toast('Report updated.','success');renderModeration();}catch(e){showError(e);}return;}
+    if(target.matches('[data-moderation-delete]')){if(!state.canManageModeration)return;if(!confirm('Remove this community content?'))return;try{const {error}=await db.rpc('rb_moderate_delete_content',{p_content_type:target.dataset.moderationDelete,p_content_id:target.dataset.id});if(error)throw error;toast('Content removed.','success');renderModeration();}catch(e){showError(e);}return;}
+    if(target.matches('[data-read]')){const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',target.dataset.read).eq('user_id',state.user.id);if(error)showError(error);else renderNotifications();return;}
+    if(target.matches('[data-close-listing]')){const {error}=await db.from('listings').update({status:'closed',updated_at:new Date().toISOString()}).eq('id',target.dataset.closeListing).eq('seller_id',state.user.id);if(error)showError(error);else{toast('Listing closed.','success');renderMarketplace();}return;}
+    if(target.matches('[data-close-cross]')){const {error}=await db.from('cross_trade_posts').update({status:'closed',updated_at:new Date().toISOString()}).eq('id',target.dataset.closeCross).eq('owner_id',state.user.id);if(error)showError(error);else{toast('Post closed.','success');renderCrossTrading();}return;}
+    if(target.matches('[data-mm-claim]')){try{const {error}=await db.rpc('claim_middleman_request',{p_request_id:target.dataset.mmClaim});if(error)throw error;toast('Request assigned to you.','success');renderMiddleman();}catch(e){showError(e);}return;}
+    if(target.matches('[data-mm-status]')){try{const {error}=await db.rpc('update_middleman_request_status',{p_request_id:target.dataset.mmStatus,p_status:target.dataset.status});if(error)throw error;toast('Middleman request updated.','success');renderMiddleman();}catch(e){showError(e);}return;}
+    if(target.matches('[data-mm-role]')){try{const {error}=await db.rpc('set_middleman_status',{p_user_id:target.dataset.mmRole,p_status:target.dataset.roleStatus});if(error)throw error;toast('Middleman role updated.','success');renderAdmin();}catch(e){showError(e);}return;}
+    if(target.matches('[data-save-item]')){
+      if(!requireActive('save items to your wishlist'))return;
+      const itemId=target.dataset.saveItem;
+      try {
+        const {data,error}=await db.from('rb_wishlists').select('id').eq('user_id',state.user.id).eq('item_value_id',itemId).maybeSingle();
+        if(error)throw error;
+        if(data){const del=await db.from('rb_wishlists').delete().eq('id',data.id).eq('user_id',state.user.id);if(del.error)throw del.error;toast('Removed from wishlist.','success');}
+        else {const item=(await rows(db.from('item_values').select('id,game,item_name').eq('id',itemId).limit(1)))[0];if(!item)throw new Error('Item not found.');const ins=await db.from('rb_wishlists').insert({user_id:state.user.id,item_value_id:item.id,game:item.game,item_name:item.item_name});if(ins.error)throw ins.error;toast('Saved to your wishlist.','success');}
+        renderValues();
+      } catch(e){showError(e);}return;
+    }
+    if(target.matches('[data-calc-pick]')){
+      const side=target.dataset.calcPick,id=target.dataset.id,arr=side==='give'?state.calcGive:state.calcGet;
+      if(id)arr.push(id);
+      const search=$(`#${side}Search`);if(search)search.value='';
+      toast('Item added. Duplicate copies are allowed.','success');paintCalculator();return;
+    }
+    if(target.matches('[data-calc-clear-side]')){
+      const side=target.dataset.calcClearSide;if(side==='give')state.calcGive=[];else state.calcGet=[];paintCalculator();return;
+    }
+    if(target.matches('[data-calc-add]')){
+      const side=target.dataset.calcAdd,select=$(`#${side}Item`),id=select.value;
+      if(!id){toast('Choose an item first.','info');return;}
+      const arr=side==='give'?state.calcGive:state.calcGet;
+      if(!arr.includes(id))arr.push(id);else toast('That item is already on this side.','info');
+      select.value='';paintCalculator();return;
+    }
+    if(target.matches('[data-calc-remove]')){
+      const arr=target.dataset.calcRemove==='give'?state.calcGive:state.calcGet;arr.splice(Number(target.dataset.index),1);paintCalculator();return;
+    }
+    if(target.matches('[data-review-open]')){const form=$(`[data-trade-id="${target.dataset.reviewOpen}"]`);if(form)form.hidden=!form.hidden;return;}
+    if(target.matches('#fetchRobloxAvatar')){fetchRobloxAvatar();return;}
+    if(target.matches('[data-guide]')){handleGuideQuestion(target.dataset.guide);return;}
+    if(target.matches('[data-admin]')){try{await handleAdminAction(target.dataset.admin,target.dataset.kind);}catch(e){showError(e);}return;}
+    if(target.matches('#menuToggle')){$('#sidebar').classList.toggle('is-open');$('#mobileScrim').classList.toggle('is-visible');return;}
+    if(target.matches('#mobileScrim')){$('#sidebar').classList.remove('is-open');$('#mobileScrim').classList.remove('is-visible');return;}
+    if(target.matches('#authButton')){if(state.user)$('#accountPopover').hidden=!$('#accountPopover').hidden;else openAuth('signin');return;}
+    if(target.matches('#signOutButton')){const {error}=await db.auth.signOut();if(error)showError(error);else toast('Logged out.','success');return;}
+    if(target.matches('#closeAuth')){closeAuth();return;}
+    if(target.matches('#forgotPassword')){openAuth('recover');return;}
+    if(target.matches('#dismissNotice')){$('#globalNotice').remove();return;}
+    if(target.matches('#closeThread')){state.openTradeId=null;$('#threadPanel').hidden=true;return;}
+    if(target.matches('#refreshChat')){renderCommunity();return;}
+    if(target.matches('#refreshAdmin')){renderAdmin();return;}
+    if(target.matches('#refreshNotifications')){renderNotifications();return;}
+  });
+  document.addEventListener('submit',async event=>{
+    const form=event.target.closest('form[data-form]');
+    if(form){event.preventDefault();try{await handleForm(form);}catch(e){showError(e);}return;}
+  });
+  $('#authForm').addEventListener('submit',e=>{e.preventDefault();handleAuth(e.currentTarget);});
+  document.addEventListener('submit',e=>{if(e.target.matches('#assistantForm')){e.preventDefault();handleGuideQuestion($('#assistantInput').value);}});
+  $$('#authModeTabs button').forEach(b=>b.addEventListener('click',()=>openAuth(b.dataset.authMode)));
+  $('#closeAuth').addEventListener('click',closeAuth);
+  $('#authModal').addEventListener('click',e=>{if(e.target===$('#authModal'))closeAuth();});
+  document.addEventListener('click',e=>{if(!e.target.closest('.topbar-actions'))$('#accountPopover').hidden=true;});
+
+  db.auth.onAuthStateChange((event,session)=>{
+    state.session=session;state.user=session?.user||null;paintHeader();
+    if(event==='PASSWORD_RECOVERY')openAuth('update');
+    if(event==='SIGNED_OUT'){
+      state.profile=null;state.isAdmin=false;state.isMM=false;state.roles=[];state.canManageRoles=false;state.canManageCatalog=false;state.canManageMiddlemen=false;state.canManageGiveaways=false;state.canManageModeration=false;state.selectedRecipient=null;$('#adminNav').hidden=true;$('#roleNav').hidden=true;
+      if(['trades','middleman','profile','settings','notifications','reports','admin','roles','moderation'].includes(state.page))state.page='home';
+      setTimeout(async()=>{paintHeader();await trackPresence();navigate(state.page);},0);
+    }
+    if(['SIGNED_IN','INITIAL_SESSION','USER_UPDATED','TOKEN_REFRESHED'].includes(event)){
+      setTimeout(async()=>{
+        try{await loadProfile();await syncAdmin();await syncMiddleman();await syncUnread();paintHeader();await trackPresence();
+          if(['SIGNED_IN','INITIAL_SESSION','USER_UPDATED'].includes(event))navigate(state.page);
+        }catch(e){console.warn('Session sync:',e.message);}
+      },0);
+    }
+  });
+  async function initialize(){
+    const {data,error}=await db.auth.getSession();if(error)throw error;
+    state.session=data.session;state.user=data.session?.user||null;
+    if(state.user){await loadProfile();await syncAdmin();await syncMiddleman();await syncUnread();}
+    paintHeader();if(!pageInfo[state.page])state.page='home';navigate(state.page);await startPresence();
+    if(location.hash.includes('type=recovery')||location.search.includes('type=recovery'))openAuth('update');
+  }
+  initialize().catch(e=>{console.error(e);main.innerHTML=errorBox(e.message);});
+
+  // Re-check account status when a tab is restored; RLS remains the actual enforcement layer.
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.visibilityState==='visible'&&state.user){
+      try{await loadProfile();await syncAdmin();await syncMiddleman();paintHeader();}
+      catch(e){console.warn('Account status check:',e.message);if(state.page!=='home')navigate('home');}
+    }
+  });
+})();
+</script>
+</body>
+</html>
