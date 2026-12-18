@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101126">
   <meta name="description" content="ROHBLOX — community value references, member listings, trade records and community tools.">
-  <title>ROHBLOX — Trading & Value Hub</title>
+  <title>ROHBLOX — Trading & Value List</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -62,6 +62,8 @@
           <div><div class="eyebrow">COMMUNITY TRADING NETWORK</div><h1 id="pageTitle">Overview</h1></div>
         </div>
         <div class="topbar-actions">
+          <label class="quick-jump" aria-label="Jump to a ROHBLOX page"><input id="quickNavSearch" type="search" placeholder="Jump to a page…" autocomplete="off" aria-label="Search pages"></label>
+          <button class="btn btn-primary btn-small topbar-create" data-page="marketplace">＋ Create trade</button>
           <span class="live-count" title="Approximate connected browser sessions, not verified people"><i></i><b id="liveCountText">Connecting…</b></span>
           <button class="icon-button notification-shortcut" data-page="notifications" aria-label="Notifications">♢<i id="topUnread" class="unread-dot" hidden></i></button>
           <button class="btn btn-primary btn-small" id="authButton">Sign in</button>
@@ -855,7 +857,7 @@
     ]);
     state.communityEmojis=emojiRows;state.communityReactions=reactionRows;
     main.innerHTML=pageIntro('MEMBER CHANNELS','Community','Talk, share trade knowledge and react to messages. Custom ROHBLOX emojis are available in the picker.',`<button class="btn btn-soft" id="refreshChat">↻ Refresh</button>`)+`
-      <div class="chat-layout"><aside class="channel-list"><div class="eyebrow">CHANNELS</div>${channels.map(c=>`<button class="channel-button ${c===state.communityChannel?'active':''}" data-channel="${c}"><span>#</span>${c}</button>`).join('')}<div class="emoji-hub"><div class="emoji-hub-head"><div><div class="eyebrow">ROHBLOX EMOJIS</div><b>Community pack</b></div><span class="soft-tag">${emojiRows.length} custom</span></div><p>Use the reaction button on any message or insert emojis while writing.</p>${state.canManageCommunityEmojis?`<button class="btn btn-small btn-secondary" id="toggleEmojiManager">Manage emojis</button><form id="emojiUploadForm" class="emoji-upload-form" hidden><label>Emoji name<input name="name" required pattern="[a-z0-9_]{2,24}" maxlength="24" placeholder="e.g. crownveil"></label><label>Image file<input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label><small>PNG, JPG, WEBP or GIF · max 256 KB</small><button class="btn btn-small btn-primary">Add custom emoji</button></form><div class="emoji-admin-list">${emojiRows.map(e=>`<div><img src="${esc(safeHttps(e.image_url))}" alt=""><code>:${esc(e.name)}:</code><button data-delete-emoji="${esc(e.id)}" aria-label="Delete ${esc(e.name)}">×</button></div>`).join('')}</div>`:''}</div></aside>
+      <div class="chat-layout"><aside class="channel-list"><div class="eyebrow">CHANNELS</div><div class="channel-group-label">COMMUNITY</div>${channels.filter(c=>['general','help'].includes(c)).map(c=>`<button class="channel-button ${c===state.communityChannel?'active':''}" data-channel="${c}" title="${c==='general'?'Community conversation':'Ask for platform help'}"><span>#</span>${c}</button>`).join('')}<div class="channel-group-label">TRADING ROOMS</div>${channels.filter(c=>['trading','cross-trading','cross-trade-vouches'].includes(c)).map(c=>`<button class="channel-button ${c===state.communityChannel?'active':''}" data-channel="${c}" title="${c==='trading'?'Same-game trading chat':c==='cross-trading'?'Cross-game trading chat':'Member-submitted vouches'}"><span>#</span>${c}</button>`).join('')}<div class="emoji-hub"><div class="emoji-hub-head"><div><div class="eyebrow">ROHBLOX EMOJIS</div><b>Community pack</b></div><span class="soft-tag">${emojiRows.length} custom</span></div><p>Use the reaction button on any message or insert emojis while writing.</p>${state.canManageCommunityEmojis?`<button class="btn btn-small btn-secondary" id="toggleEmojiManager">Manage emojis</button><form id="emojiUploadForm" class="emoji-upload-form" hidden><label>Emoji name<input name="name" required pattern="[a-z0-9_]{2,24}" maxlength="24" placeholder="e.g. crownveil"></label><label>Image file<input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label><small>PNG, JPG, WEBP or GIF · max 256 KB</small><button class="btn btn-small btn-primary">Add custom emoji</button></form><div class="emoji-admin-list">${emojiRows.map(e=>`<div><img src="${esc(safeHttps(e.image_url))}" alt=""><code>:${esc(e.name)}:</code><button data-delete-emoji="${esc(e.id)}" aria-label="Delete ${esc(e.name)}">×</button></div>`).join('')}</div>`:''}</div></aside>
         <section class="chat-box"><div class="chat-head"><b># ${esc(state.communityChannel)}</b><small>${state.communityChannel==='cross-trade-vouches'?'Vouches are user-submitted and are not proof of trust.':'Public member conversation'}</small></div>
         <div class="chat-messages" id="chatMessages">${data.map(x=>renderCommunityMessage(x,people.get(x.user_id)||{})).join('')||empty('No messages yet','Start the conversation in this channel.')}</div>
         <form class="chat-form chat-form-enhanced" data-form="chat"><div class="chat-compose-wrap"><textarea name="message" maxlength="1500" rows="2" required placeholder="Write a community message…"></textarea><button type="button" class="chat-emoji-trigger" id="openComposerEmoji" title="Insert emoji" aria-label="Insert emoji">☺</button><div id="composerEmojiSlot"></div></div><button class="btn btn-primary">Send</button></form></section></div>`;
@@ -1751,6 +1753,23 @@
     if(location.hash.includes('type=recovery')||location.search.includes('type=recovery'))openAuth('update');
   }
   initialize().catch(e=>{console.error(e);main.innerHTML=errorBox(e.message);});
+
+  // Quick page switcher: searches only existing navigation destinations.
+  const quickNav=$('#quickNavSearch');
+  if(quickNav){
+    const navItems=$$('.nav-item[data-page]');
+    const navInitiallyHidden=new Map(navItems.map(item=>[item,item.hidden]));
+    const restoreNav=()=>navItems.forEach(item=>item.hidden=!!navInitiallyHidden.get(item));
+    quickNav.addEventListener('input',()=>{
+      const term=quickNav.value.trim().toLowerCase();
+      navItems.forEach(item=>{const label=item.textContent.toLowerCase();item.hidden=!!navInitiallyHidden.get(item)||(!!term&&!label.includes(term));});
+    });
+    quickNav.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){quickNav.value='';restoreNav();quickNav.blur();return;}
+      if(event.key==='Enter'){const term=quickNav.value.trim().toLowerCase();const match=navItems.find(item=>!item.hidden&&(!term||item.textContent.toLowerCase().includes(term)));if(match){navigate(match.dataset.page);quickNav.value='';restoreNav();quickNav.blur();}}
+    });
+    quickNav.addEventListener('blur',()=>{if(!quickNav.value.trim())restoreNav();});
+  }
 
   // Re-check account status when a tab is restored; RLS remains the actual enforcement layer.
   document.addEventListener('visibilitychange',async()=>{
